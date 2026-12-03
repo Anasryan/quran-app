@@ -21,7 +21,7 @@ jobs:
       - name: Unzip site
         run: |
           mkdir site
-          unzip -q quran-app-pages.zip -d site
+          unzip -q ./*quran-app-pages.zip -d site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
