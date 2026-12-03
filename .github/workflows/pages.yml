@@ -18,10 +18,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip site
+        with:
+          fetch-depth: 0
+      - name: Unzip newest site zip
         run: |
+          Z=$(for f in *quran-app-pages.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -n | tail -1 | cut -d' ' -f2-)
+          echo "Using $Z"
           mkdir site
-          unzip -q ./*quran-app-pages.zip -d site
+          unzip -q "./$Z" -d site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
