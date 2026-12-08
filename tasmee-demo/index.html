@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>التسميع بالصوت — تجربة</title>
+<style>
+  :root{
+    --bg:#f7f4ec; --card:#fffdf7; --ink:#221f18; --soft:#6b6350; --line:#e2dbc9;
+    --accent:#1f6f54; --accent-soft:#e9f2ee; --err:#b3261e; --err-soft:#fbe3e1;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14150f; --card:#1d1f18; --ink:#ece7d9; --soft:#a29b88; --line:#31342a;
+      --accent:#63c39c; --accent-soft:#1b2b24; --err:#ff8a80; --err-soft:#3a1f1d;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    min-height:100vh;padding:14px 12px calc(28px + env(safe-area-inset-bottom))}
+  .wrap{max-width:560px;margin:0 auto}
+  header{display:flex;align-items:baseline;gap:10px;margin:4px 2px 14px}
+  h1{font-size:19px;margin:0;font-weight:700}
+  .tag{font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);font:inherit;font-size:15px}
+  .ayah{font-size:26px;line-height:2.15;font-weight:600;margin:14px 2px 6px;
+    font-family:"Amiri","Scheherazade New","Traditional Arabic",system-ui,sans-serif;word-spacing:2px}
+  .ayah .w{border-radius:7px;padding:0 2px;transition:background .15s,color .15s}
+  .ayah .w.ok{background:var(--accent-soft);color:var(--accent)}
+  .ayah .w.err{background:var(--err-soft);color:var(--err);text-decoration:underline wavy}
+  .ayah .w.skip{color:var(--soft);border-bottom:1px dashed var(--line)}
+  .ayah .w.cur{outline:2px solid var(--accent);outline-offset:2px}
+  .ref{font-size:13px;color:var(--soft);margin:0 2px}
+  button{font:inherit;font-weight:600;border-radius:13px;border:1px solid var(--line);cursor:pointer}
+  .primary{width:100%;padding:13px;background:var(--accent);color:#fff;border-color:transparent;font-size:16px}
+  .primary:disabled{opacity:.55;cursor:default}
+  .primary.rec{background:var(--err)}
+  .ghost{padding:9px 12px;background:transparent;color:var(--ink);font-size:14px}
+  .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
+  .bar.on{display:block}
+  .bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+  .status{font-size:13px;color:var(--soft);margin-top:10px;min-height:20px}
+  .heard{font-size:18px;font-weight:600;line-height:1.9;margin:6px 0}
+  .muted{font-size:13px;color:var(--soft)}
+  .row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .hint{font-size:13px;color:var(--soft);margin:2px 2px 0}
+  .num{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>التسميع بالصوت</h1>
+    <span class="tag">تجربة</span>
+  </header>
+
+  <div class="card">
+    <select id="surah" aria-label="اختار السورة"></select>
+    <div class="ayah" id="ayah"></div>
+    <p class="ref" id="ref"></p>
+    <p class="hint">اقرأ الآية بصوت واضح، وبعد ما تخلص اضغط «إيقاف والتصحيح».</p>
+  </div>
+
+  <div class="card">
+    <button class="primary" id="main" type="button">نزّل الموديل</button>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card" id="result" style="display:none">
+    <div class="muted">اللي اتسمع:</div>
+    <div class="heard" id="heard"></div>
+    <div class="muted" id="score"></div>
+    <div class="row">
+      <button class="ghost" id="again" type="button">جرّب تاني</button>
+    </div>
+  </div>
+</div>
+
+<script src="./ayat.js"></script>
+<script src="./asr.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const surahSel = $('surah'), ayahEl = $('ayah'), refEl = $('ref');
+  const mainBtn = $('main'), bar = $('bar'), statusEl = $('status');
+  const resultEl = $('result'), heardEl = $('heard'), scoreEl = $('score');
+  let words = [];           // [{text, el}]
+  let rec = null;
+  let busy = false;
+
+  function status(t) { statusEl.textContent = t; }
+  function progress(f) { bar.querySelector('i').style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; }
+
+  // السور المتاحة
+  const keys = Object.keys(window.AYAT).sort((x, y) => Number(x) - Number(y));
+  keys.forEach((k) => {
+    const o = document.createElement('option');
+    o.value = k; o.textContent = window.AYAT[k].name;
+    surahSel.appendChild(o);
+  });
+  surahSel.value = '001';
+
+  function renderAyah() {
+    const s = window.AYAT[surahSel.value];
+    const v = s.verses[0];
+    ayahEl.innerHTML = '';
+    words = [];
+    const toks = v.words && v.words.length ? v.words : v.t.split(/\s+/);
+    toks.forEach((t, i) => {
+      const sp = document.createElement('span');
+      sp.className = 'w';
+      sp.textContent = t + (i < toks.length - 1 ? ' ' : '');
+      ayahEl.appendChild(sp);
+      words.push({ text: t, el: sp });
+    });
+    refEl.textContent = s.name + ' — آية ' + v.n;
+    resultEl.style.display = 'none';
+  }
+
+  surahSel.onchange = () => { renderAyah(); refresh(); };
+
+  async function refresh() {
+    if (busy) return;
+    const ready = await window.Tasmee.modelReady();
+    bar.classList.remove('on');
+    if (!ready) {
+      mainBtn.textContent = 'نزّل الموديل (' + window.Tasmee.SIZE_MB + ' ميجا)';
+      mainBtn.disabled = false;
+      mainBtn.classList.remove('rec');
+      status('الموديل بينزل مرة واحدة بس، وبعد كده التسميع بيشتغل من غير نت.');
+    } else {
+      mainBtn.textContent = 'ابدأ التسجيل';
+      mainBtn.disabled = false;
+      mainBtn.classList.remove('rec');
+      const sz = await window.Tasmee.modelSize();
+      status('الموديل جاهز' + (sz ? ' (' + (sz / 1048576).toFixed(1) + ' ميجا على الجهاز)' : '') + '.');
+    }
+  }
+
+  async function download() {
+    busy = true;
+    mainBtn.disabled = true;
+    bar.classList.add('on');
+    status('بننزّل…');
+    try {
+      const size = await window.Tasmee.downloadModel((got, total) => {
+        progress(total ? got / total : 0);
+        status('بننزّل ' + (got / 1048576).toFixed(1) + ' من ' + (total ? (total / 1048576).toFixed(1) : window.Tasmee.SIZE_MB) + ' ميجا');
+      });
+      status('خلص التحميل (' + (size / 1048576).toFixed(1) + ' ميجا). الموديل متخزّن على الجهاز.');
+    } catch (e) {
+      status('فشل التحميل: ' + e.message);
+    }
+    busy = false;
+    bar.classList.remove('on');
+    refresh();
+  }
+
+  async function startRec() {
+    try {
+      mainBtn.disabled = true;
+      mainBtn.textContent = 'بنستعد…';
+      rec = await window.Tasmee.startRecording((sec) => status('بنسجّل… ' + sec.toFixed(1) + ' ثانية'));
+      mainBtn.textContent = 'إيقاف والتصحيح';
+      mainBtn.classList.add('rec');
+      mainBtn.disabled = false;
+      status('بنسجّل… اقرأ الآية، وبعد ما تخلص اضغط إيقاف.');
+    } catch (e) {
+      mainBtn.textContent = 'ابدأ التسجيل';
+      mainBtn.disabled = false;
+      status('الميكروفون مش متاح: ' + e.message);
+    }
+  }
+
+  async function stopAndScore() {
+    busy = true;
+    mainBtn.disabled = true;
+    mainBtn.textContent = 'بنفرّغ…';
+    words.forEach((w) => w.el.classList.remove('ok', 'err', 'skip'));
+    try {
+      const { samples, sampleRate } = await rec.stop();
+      rec = null;
+      mainBtn.classList.remove('rec');
+      if (samples.length < sampleRate * 0.4) throw new Error('التسجيل قصير جدًا');
+      const audio = window.Tasmee.resample(samples, sampleRate, 16000);
+      status('بنفرّغ ' + (audio.length / 16000).toFixed(1) + ' ثانية…');
+      const t0 = performance.now();
+      const text = await window.Tasmee.transcribe(audio, 16000);
+      const ms = Math.round(performance.now() - t0);
+      const r = window.Tasmee.compare(words.map((w) => w.text), text);
+      words.forEach((w, i) => {
+        w.el.classList.toggle('ok', r.wrong.indexOf(i) < 0 && r.remaining.indexOf(i) < 0);
+        w.el.classList.toggle('err', r.wrong.indexOf(i) > -1);
+        w.el.classList.toggle('skip', r.remaining.indexOf(i) > -1);
+      });
+      heardEl.textContent = text || '(مسمعناش حاجة)';
+      scoreEl.innerHTML = 'اتطابق <b class="num">' + r.matched + '</b> من <b class="num">' + r.total +
+        '</b> كلمة في <b class="num">' + ms + '</b> مللي' +
+        (r.wrong.length ? ' — <b class="num">' + r.wrong.length + '</b> غلط' : '') +
+        (r.remaining.length ? ' — <b class="num">' + r.remaining.length + '</b> لسه ما اتقرأش' : '');
+      resultEl.style.display = 'block';
+      status('خلص.');
+      window.__lastResult = { text, matched: r.matched, total: r.total, wrong: r.wrong.length, ms };
+    } catch (e) {
+      status('مشكلة: ' + e.message);
+    }
+    busy = false;
+    mainBtn.disabled = false;
+    mainBtn.textContent = 'ابدأ التسجيل';
+  }
+
+  mainBtn.onclick = async () => {
+    if (busy) return;
+    const ready = await window.Tasmee.modelReady();
+    if (!ready) return download();
+    if (rec) return stopAndScore();
+    return startRec();
+  };
+
+  $('again').onclick = () => {
+    resultEl.style.display = 'none';
+    words.forEach((w) => w.el.classList.remove('ok', 'err', 'skip'));
+    status('');
+  };
+
+  renderAyah();
+  refresh();
+})();
+</script>
+</body>
+</html>
