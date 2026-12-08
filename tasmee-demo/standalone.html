@@ -811,7 +811,7 @@ window.Tasmee = {
         h = 'اللي اتسمع مش الآية المختارة (' + r.heard + ' كلمة مسموعة)';
       } else {
         h = 'اتغطّى <b class="num">' + r.matched + '</b> من <b class="num">' + r.total +
-          '</b> كلمات الآية في <b class="num">' + ms + '</b> مللي' +
+          '</b> كلمات الآية' + (ms > 0 ? ' في <b class="num">' + ms + '</b> مللي' : '') +
           (r.wrong.length ? ' — <b class="num">' + r.wrong.length + '</b> غلط' : '') +
           (r.remaining.length ? ' — <b class="num">' + r.remaining.length + '</b> لسه ما اتقرأش' : '');
         if (r.extra.total) {
