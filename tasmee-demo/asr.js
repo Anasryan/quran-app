@@ -87,7 +87,7 @@ async function transcribeOne(samples, sr) {
 /* تقسيم الصوت على الصمت: طاقة قصيرة المدى لكل إطار، وأي وقفة ٠٫٣ ث تقفل المقطع.
    بيرجّع مقاطع بالـsamples، ولو ملقاش غير مقطع واحد بيرجّع الملف كله. */
 function splitOnSilence(samples, sr, opts) {
-  const o = Object.assign({ frame: 0.025, hop: 0.010, silence: 0.3, minSeg: 0.5, pad: 0.12, floorDb: 6 }, opts || {});
+  const o = Object.assign({ frame: 0.025, hop: 0.010, silence: 0.25, minSeg: 0.5, pad: 0.12, floorDb: 6 }, opts || {});
   const fl = Math.max(1, Math.round(o.frame * sr));
   const hl = Math.max(1, Math.round(o.hop * sr));
   const n = samples.length;
@@ -104,13 +104,13 @@ function splitOnSilence(samples, sr, opts) {
   const pct = (q) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))];
   const noise = pct(0.10), loud = pct(0.95);
   const thr = Math.min(loud - 3, Math.max(noise + o.floorDb, noise + 0.35 * (loud - noise)));
-  const gapFrames = Math.round(o.silence / o.hop);
+  const gapFrames = Math.max(1, Math.round(o.silence / o.hop));
   const segs = [];
   let start = -1, last = -1;
   for (let f = 0; f < frames; f++) {
     const on = db[f] > thr;
     if (on) { if (start < 0) start = f; last = f; }
-    else if (start >= 0 && f - last > gapFrames) { segs.push([start, last]); start = -1; }
+    else if (start >= 0 && (f - last - 1) >= gapFrames) { segs.push([start, last]); start = -1; }
   }
   if (start >= 0) segs.push([start, last]);
   const padF = Math.round(o.pad * sr), minF = Math.round(o.minSeg * sr);
