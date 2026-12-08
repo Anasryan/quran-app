@@ -156,6 +156,8 @@ const SECTIONS = [
 ];
 
 const app=document.getElementById('app');
+let mode='state', cur=null;
+
 function cnt(n){
   if(n===1) return 'خطوة واحدة';
   if(n===2) return 'خطوتين';
@@ -167,7 +169,7 @@ function indexView(){
   document.title='دليل غيث الرحمن';
   let cards='';
   SECTIONS.forEach((s,i)=>{
-    cards+='<a class="card" href="#/'+s.id+'">'
+    cards+='<a class="card" href="#/'+s.id+'" data-i="'+i+'">'
       +'<span class="num">'+(i+1)+'</span>'
       +'<span class="t">'+s.title+'</span>'
       +'<span class="c">'+cnt(s.steps.length)+'</span></a>';
@@ -192,13 +194,13 @@ function sectionView(i){
   let pager='';
   if(prev||next){
     pager='<div class="pager">'
-      +(prev?'<a href="#/'+prev.id+'">'+prev.title+'<span>القسم اللي قبله</span></a>':'')
-      +(next?'<a href="#/'+next.id+'">'+next.title+'<span>القسم اللي بعده</span></a>':'')
+      +(prev?'<a href="#/'+prev.id+'" data-i="'+(i-1)+'">'+prev.title+'<span>القسم اللي قبله</span></a>':'')
+      +(next?'<a href="#/'+next.id+'" data-i="'+(i+1)+'">'+next.title+'<span>القسم اللي بعده</span></a>':'')
       +'</div>';
   }
   app.innerHTML=
     '<div class="topbar"><div class="row">'
-    +'<button class="back" type="button" onclick="goIndex()">→ الأقسام</button>'
+    +'<button class="back" type="button" data-back="1">→ الأقسام</button>'
     +'<h2>'+s.title+'</h2>'
     +'</div></div>'
     +'<div class="wrap">'
@@ -208,19 +210,62 @@ function sectionView(i){
     +'</div>';
 }
 
-function goIndex(){
-  if(location.hash===''||location.hash==='#/'||location.hash==='#'){render();}
-  else{location.hash='#/';}
-}
-
-function render(){
-  const raw=decodeURIComponent(location.hash.replace(/^#\/?/,''));
-  const i=SECTIONS.findIndex(s=>s.id===raw);
-  if(raw===''||i<0){indexView();}else{sectionView(i);}
+function show(i){
+  cur=(i===null||i===undefined||i<0)?null:i;
+  if(cur===null){indexView();}else{sectionView(cur);}
   window.scrollTo(0,0);
   onScroll();
 }
-window.addEventListener('hashchange',render);
+
+function route(){
+  const raw=decodeURIComponent(location.hash.replace(/^#\/?/,''));
+  const i=SECTIONS.findIndex(s=>s.id===raw);
+  show(i<0?null:i);
+}
+
+function openSection(i){
+  if(mode==='hash'){
+    const h='#/'+SECTIONS[i].id;
+    if(location.hash===h){show(i);}else{location.hash=h;}
+    return;
+  }
+  show(i);
+  try{history.pushState({g:SECTIONS[i].id},'');}catch(e){}
+}
+
+function goIndex(){
+  if(mode==='hash'){
+    if(location.hash===''||location.hash==='#/'||location.hash==='#'){show(null);}else{location.hash='#/';}
+    return;
+  }
+  if(cur!==null){history.back();return;}
+  show(null);
+}
+
+app.addEventListener('click',e=>{
+  const back=e.target.closest('[data-back]');
+  if(back){e.preventDefault();goIndex();return;}
+  const a=e.target.closest('[data-i]');
+  if(a){e.preventDefault();openSection(Number(a.getAttribute('data-i')));}
+});
+
+window.addEventListener('hashchange',()=>{if(mode==='hash'){route();}});
+window.addEventListener('popstate',ev=>{
+  if(mode==='hash'){route();return;}
+  const g=ev.state&&ev.state.g;
+  const i=g?SECTIONS.findIndex(s=>s.id===g):-1;
+  show(i<0?null:i);
+});
+
+/* الـhash مش بيشتغل جوه htmlpreview (الـbase على راو.githubusercontent)،
+   فبنختبر الأول: لو الـURL اتغير بنروح hash mode، ولو اترفض بنشتغل بالحالة بس. */
+try{
+  history.replaceState(history.state,'', location.hash?location.href:'#/');
+  mode='hash';
+}catch(err){
+  mode='state';
+}
+if(mode==='hash'){route();}else{show(null);}
 
 const toTop=document.createElement('button');
 toTop.id='toTop'; toTop.type='button'; toTop.setAttribute('aria-label','فوق');
@@ -229,8 +274,6 @@ toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 document.body.appendChild(toTop);
 function onScroll(){toTop.classList.toggle('on',window.scrollY>500);}
 window.addEventListener('scroll',onScroll,{passive:true});
-
-render();
 </script>
 </body>
 </html>
