@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>التسميع بالصوت — تجربة</title>
+<style>
+  :root{
+    --bg:#f7f4ec; --card:#fffdf7; --ink:#221f18; --soft:#6b6350; --line:#e2dbc9;
+    --accent:#1f6f54; --accent-soft:#e9f2ee; --err:#b3261e; --err-soft:#fbe3e1;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14150f; --card:#1d1f18; --ink:#ece7d9; --soft:#a29b88; --line:#31342a;
+      --accent:#63c39c; --accent-soft:#1b2b24; --err:#ff8a80; --err-soft:#3a1f1d;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    min-height:100vh;padding:14px 12px calc(28px + env(safe-area-inset-bottom))}
+  .wrap{max-width:560px;margin:0 auto}
+  header{display:flex;align-items:baseline;gap:10px;margin:4px 2px 14px}
+  h1{font-size:19px;margin:0;font-weight:700}
+  .tag{font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);font:inherit;font-size:15px}
+  .ayah{font-size:26px;line-height:2.15;font-weight:600;margin:14px 2px 6px;
+    font-family:"Amiri","Scheherazade New","Traditional Arabic",system-ui,sans-serif;word-spacing:2px}
+  .ayah .w{border-radius:7px;padding:0 2px;transition:background .15s,color .15s}
+  .ayah .w.ok{background:var(--accent-soft);color:var(--accent)}
+  .ayah .w.err{background:var(--err-soft);color:var(--err);text-decoration:underline wavy}
+  .ayah .w.skip{color:var(--soft);border-bottom:1px dashed var(--line)}
+  .ayah .w.cur{outline:2px solid var(--accent);outline-offset:2px}
+  .ref{font-size:13px;color:var(--soft);margin:0 2px}
+  button{font:inherit;font-weight:600;border-radius:13px;border:1px solid var(--line);cursor:pointer}
+  .primary{width:100%;padding:13px;background:var(--accent);color:#fff;border-color:transparent;font-size:16px}
+  .primary:disabled{opacity:.55;cursor:default}
+  .primary.rec{background:var(--err)}
+  .ghost{padding:9px 12px;background:transparent;color:var(--ink);font-size:14px}
+  .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
+  .bar.on{display:block}
+  .bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+  .status{font-size:13px;color:var(--soft);margin-top:10px;min-height:20px}
+  .heard{font-size:18px;font-weight:600;line-height:1.9;margin:6px 0}
+  .muted{font-size:13px;color:var(--soft)}
+  .row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .hint{font-size:13px;color:var(--soft);margin:2px 2px 0}
+  .num{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>التسميع بالصوت</h1>
+    <span class="tag">تجربة</span>
+  </header>
+
+  <div class="card">
+    <select id="surah" aria-label="اختار السورة"></select>
+    <div class="ayah" id="ayah"></div>
+    <p class="ref" id="ref"></p>
+    <p class="hint">اقرأ الآية بصوت واضح، وبعد ما تخلص اضغط «إيقاف والتصحيح».</p>
+  </div>
+
+  <div class="card">
+    <button class="primary" id="main" type="button">نزّل الموديل</button>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card" id="result" style="display:none">
+    <div class="muted">اللي اتسمع:</div>
+    <div class="heard" id="heard"></div>
+    <div class="muted" id="score"></div>
+    <div class="row">
+      <button class="ghost" id="again" type="button">جرّب تاني</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.AYAT = {
+ "001": {
+  "name": "الفاتحة",
+  "verses": [
+   {
+    "n": 1,
+    "t": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+    "words": [
+     "بِسْمِ",
+     "ٱللَّهِ",
+     "ٱلرَّحْمَٰنِ",
+     "ٱلرَّحِيمِ"
+    ]
+   },
+   {
+    "n": 2,
+    "t": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+    "words": [
+     "ٱلْحَمْدُ",
+     "لِلَّهِ",
+     "رَبِّ",
+     "ٱلْعَٰلَمِينَ"
+    ]
+   },
+   {
+    "n": 3,
+    "t": "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+    "words": [
+     "ٱلرَّحْمَٰنِ",
+     "ٱلرَّحِيمِ"
+    ]
+   },
+   {
+    "n": 4,
+    "t": "مَٰلِكِ يَوْمِ ٱلدِّينِ",
+    "words": [
+     "مَٰلِكِ",
+     "يَوْمِ",
+     "ٱلدِّينِ"
+    ]
+   },
+   {
+    "n": 5,
+    "t": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+    "words": [
+     "إِيَّاكَ",
+     "نَعْبُدُ",
+     "وَإِيَّاكَ",
+     "نَسْتَعِينُ"
+    ]
+   },
+   {
+    "n": 6,
+    "t": "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ",
+    "words": [
+     "ٱهْدِنَا",
+     "ٱلصِّرَٰطَ",
+     "ٱلْمُسْتَقِيمَ"
+    ]
+   },
+   {
+    "n": 7,
+    "t": "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ",
+    "words": [
+     "صِرَٰطَ",
+     "ٱلَّذِينَ",
+     "أَنْعَمْتَ",
+     "عَلَيْهِمْ",
+     "غَيْرِ",
+     "ٱلْمَغْضُوبِ",
+     "عَلَيْهِمْ",
+     "وَلَا",
+     "ٱلضَّآلِّينَ"
+    ]
+   }
+  ]
+ },
+ "103": {
+  "name": "العصر",
+  "verses": [
+   {
+    "n": 1,
+    "t": "وَٱلْعَصْرِ",
+    "words": [
+     "وَٱلْعَصْرِ"
+    ]
+   },
+   {
+    "n": 2,
+    "t": "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ",
+    "words": [
+     "إِنَّ",
+     "ٱلْإِنسَٰنَ",
+     "لَفِى",
+     "خُسْرٍ"
+    ]
+   },
+   {
+    "n": 3,
+    "t": "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ",
+    "words": [
+     "إِلَّا",
+     "ٱلَّذِينَ",
+     "ءَامَنُوا۟",
+     "وَعَمِلُوا۟",
+     "ٱلصَّٰلِحَٰتِ",
+     "وَتَوَاصَوْا۟",
+     "بِٱلْحَقِّ",
+     "وَتَوَاصَوْا۟",
+     "بِٱلصَّبْرِ"
+    ]
+   }
+  ]
+ },
+ "108": {
+  "name": "الكوثر",
+  "verses": [
+   {
+    "n": 1,
+    "t": "إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ",
+    "words": [
+     "إِنَّآ",
+     "أَعْطَيْنَٰكَ",
+     "ٱلْكَوْثَرَ"
+    ]
+   },
+   {
+    "n": 2,
+    "t": "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ",
+    "words": [
+     "فَصَلِّ",
+     "لِرَبِّكَ",
+     "وَٱنْحَرْ"
+    ]
+   },
+   {
+    "n": 3,
+    "t": "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ",
+    "words": [
+     "إِنَّ",
+     "شَانِئَكَ",
+     "هُوَ",
+     "ٱلْأَبْتَرُ"
+    ]
+   }
+  ]
+ },
+ "112": {
+  "name": "الإخلاص",
+  "verses": [
+   {
+    "n": 1,
+    "t": "قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+    "words": [
+     "قُلْ",
+     "هُوَ",
+     "ٱللَّهُ",
+     "أَحَدٌ"
+    ]
+   },
+   {
+    "n": 2,
+    "t": "ٱللَّهُ ٱلصَّمَدُ",
+    "words": [
+     "ٱللَّهُ",
+     "ٱلصَّمَدُ"
+    ]
+   },
+   {
+    "n": 3,
+    "t": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+    "words": [
+     "لَمْ",
+     "يَلِدْ",
+     "وَلَمْ",
+     "يُولَدْ"
+    ]
+   },
+   {
+    "n": 4,
+    "t": "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ",
+    "words": [
+     "وَلَمْ",
+     "يَكُن",
+     "لَّهُۥ",
+     "كُفُوًا",
+     "أَحَدٌۢ"
+    ]
+   }
+  ]
+ },
+ "113": {
+  "name": "الفلق",
+  "verses": [
+   {
+    "n": 1,
+    "t": "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ",
+    "words": [
+     "قُلْ",
+     "أَعُوذُ",
+     "بِرَبِّ",
+     "ٱلْفَلَقِ"
+    ]
+   },
+   {
+    "n": 2,
+    "t": "مِن شَرِّ مَا خَلَقَ",
+    "words": [
+     "مِن",
+     "شَرِّ",
+     "مَا",
+     "خَلَقَ"
+    ]
+   },
+   {
+    "n": 3,
+    "t": "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ",
+    "words": [
+     "وَمِن",
+     "شَرِّ",
+     "غَاسِقٍ",
+     "إِذَا",
+     "وَقَبَ"
+    ]
+   },
+   {
+    "n": 4,
+    "t": "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ",
+    "words": [
+     "وَمِن",
+     "شَرِّ",
+     "ٱلنَّفَّٰثَٰتِ",
+     "فِى",
+     "ٱلْعُقَدِ"
+    ]
+   },
+   {
+    "n": 5,
+    "t": "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+    "words": [
+     "وَمِن",
+     "شَرِّ",
+     "حَاسِدٍ",
+     "إِذَا",
+     "حَسَدَ"
+    ]
+   }
+  ]
+ },
+ "114": {
+  "name": "الناس",
+  "verses": [
+   {
+    "n": 1,
+    "t": "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
+    "words": [
+     "قُلْ",
+     "أَعُوذُ",
+     "بِرَبِّ",
+     "ٱلنَّاسِ"
+    ]
+   },
+   {
+    "n": 2,
+    "t": "مَلِكِ ٱلنَّاسِ",
+    "words": [
+     "مَلِكِ",
+     "ٱلنَّاسِ"
+    ]
+   },
+   {
+    "n": 3,
+    "t": "إِلَٰهِ ٱلنَّاسِ",
+    "words": [
+     "إِلَٰهِ",
+     "ٱلنَّاسِ"
+    ]
+   },
+   {
+    "n": 4,
+    "t": "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ",
+    "words": [
+     "مِن",
+     "شَرِّ",
+     "ٱلْوَسْوَاسِ",
+     "ٱلْخَنَّاسِ"
+    ]
+   },
+   {
+    "n": 5,
+    "t": "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ",
+    "words": [
+     "ٱلَّذِى",
+     "يُوَسْوِسُ",
+     "فِى",
+     "صُدُورِ",
+     "ٱلنَّاسِ"
+    ]
+   },
+   {
+    "n": 6,
+    "t": "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+    "words": [
+     "مِنَ",
+     "ٱلْجِنَّةِ",
+     "وَٱلنَّاسِ"
+    ]
+   }
+  ]
+ }
+};
+
+</script>
+<script>
+/* التسميع بالصوت — صفحة مستقلة صغيرة.
+   مفيش أي حاجة من داتا التطبيق هنا: النص جوّاها في ayat.js، والموديل من Hugging Face،
+   والـwasm من نفس المجلد (vendor/sherpaw). مفيش service worker خالص. */
+
+const HF = 'https://huggingface.co/Abdou/quran-asr-small/resolve/main/';
+const MODEL_URL = HF + 'model.int8.onnx';
+const TOKENS_URL = HF + 'tokens.txt';
+const MCACHE = 'tasmee-model-v1';
+const SIZE_MB = 36.1;
+
+let enginePromise = null;
+let recorder = null;
+
+const mb = (n) => (n / 1048576).toFixed(1);
+
+async function modelReady() {
+  try {
+    const c = await caches.open(MCACHE);
+    return !!(await c.match(MODEL_URL)) && !!(await c.match(TOKENS_URL));
+  } catch (_) { return false; }
+}
+
+async function modelSize() {
+  try {
+    const c = await caches.open(MCACHE);
+    const r = await c.match(MODEL_URL);
+    if (!r) return 0;
+    return (await r.blob()).size;
+  } catch (_) { return 0; }
+}
+
+async function downloadModel(onProgress) {
+  const c = await caches.open(MCACHE);
+  const res = await fetch(MODEL_URL);
+  if (!res.ok) throw new Error('تحميل الموديل رجع ' + res.status);
+  const total = Number(res.headers.get('content-length') || 0);
+  const reader = res.body.getReader();
+  const chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    if (onProgress) onProgress(got, total);
+  }
+  const blob = new Blob(chunks, { type: 'application/octet-stream' });
+  await c.put(MODEL_URL, new Response(blob, { headers: { 'content-type': 'application/octet-stream' } }));
+  const t = await fetch(TOKENS_URL);
+  if (!t.ok) throw new Error('تحميل التوكنز رجع ' + t.status);
+  await c.put(TOKENS_URL, new Response(await t.text(), { headers: { 'content-type': 'text/plain' } }));
+  return blob.size;
+}
+
+async function engine() {
+  if (enginePromise) return enginePromise;
+  enginePromise = (async () => {
+    const VENDOR = 'https://cdn.jsdelivr.net/gh/Anasryan/quran-app@preview/tasmee-demo/vendor/sherpaw/';
+    const { initASRModule, OfflineRecognizer } = await import(VENDOR + 'index.js');
+    const { loadVirtualData } = await import(VENDOR + 'preloader.js');
+    const c = await caches.open(MCACHE);
+    const mres = await c.match(MODEL_URL);
+    const tres = await c.match(TOKENS_URL);
+    if (!mres || !tres) throw new Error('الموديل مش منزّل');
+    const buf = await mres.arrayBuffer();
+    const tokens = await tres.text();
+    const asr = await initASRModule();
+    loadVirtualData({ module: asr, virtualData: { 'model.int8.onnx': buf, 'tokens.txt': tokens } });
+    return new OfflineRecognizer({
+      featConfig: { sampleRate: 16000, featureDim: 80 },
+      modelConfig: { zipformerCtc: { model: 'model.int8.onnx' }, tokens: 'tokens.txt', numThreads: 1, provider: 'cpu', debug: 0 },
+      decodingMethod: 'greedy_search'
+    }, asr);
+  })();
+  try { return await enginePromise; } catch (e) { enginePromise = null; throw e; }
+}
+
+async function transcribe(samples, sr) {
+  const r = await engine();
+  const st = r.createStream();
+  st.acceptWaveform(sr, samples);
+  r.decode(st);
+  const res = r.getResult(st);
+  return String((res && res.text) || '');
+}
+
+async function startRecording(onTick) {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+  });
+  const ctx = new AudioContext({ sampleRate: 16000 });
+  const src = ctx.createMediaStreamSource(stream);
+  const proc = ctx.createScriptProcessor(4096, 1, 1);
+  const chunks = [];
+  let frames = 0;
+  proc.onaudioprocess = (e) => {
+    const d = e.inputBuffer.getChannelData(0);
+    chunks.push(new Float32Array(d));
+    frames += d.length;
+    if (onTick) onTick(frames / ctx.sampleRate);
+  };
+  src.connect(proc);
+  proc.connect(ctx.destination);
+  return {
+    sampleRate: ctx.sampleRate,
+    stop: async () => {
+      try { proc.disconnect(); src.disconnect(); } catch (_) {}
+      stream.getTracks().forEach((t) => t.stop());
+      const sr = ctx.sampleRate;
+      try { await ctx.close(); } catch (_) {}
+      let n = 0;
+      chunks.forEach((c) => { n += c.length; });
+      const all = new Float32Array(n);
+      let o = 0;
+      chunks.forEach((c) => { all.set(c, o); o += c.length; });
+      return { samples: all, sampleRate: sr };
+    }
+  };
+}
+
+function resample(samples, from, to) {
+  if (from === to) return samples;
+  if (from % to === 0) {
+    const k = from / to;
+    const n = Math.floor(samples.length / k);
+    const out = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      let s = 0;
+      for (let j = 0; j < k; j++) s += samples[i * k + j];
+      out[i] = s / k;
+    }
+    return out;
+  }
+  const ratio = to / from;
+  const n = Math.floor(samples.length * ratio);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = i / ratio;
+    const i0 = Math.floor(x);
+    const i1 = Math.min(i0 + 1, samples.length - 1);
+    const f = x - i0;
+    out[i] = samples[i0] * (1 - f) + samples[i1] * f;
+  }
+  return out;
+}
+
+/* ---------- المقارنة ---------- */
+const MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u06E5\u06E6\u08F0-\u08FF]/g;
+function normWord(w) {
+  return w.replace(MARKS, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0626/g, '\u064A')
+    .replace(/\u0624/g, '\u0648')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/[^\u0621-\u064A]/g, '');
+}
+
+function lcsMatch(a, b) {
+  const n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Int16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const matched = [];
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { matched.push(i); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else j++;
+  }
+  return matched;
+}
+
+/* بيقارن اللي اتسمع بكلمات الآية، وبيرجّع خريطة الكلمات الغلط */
+function compare(expectedWords, heardText) {
+  const expected = expectedWords.map(normWord);
+  const got = String(heardText || '').split(/\s+/).map(normWord).filter(Boolean);
+  const matched = new Set(lcsMatch(expected, got));
+  const lastMatched = matched.size ? Math.max(...matched) : -1;
+  const wrong = [];      // اتسمعت غلط
+  const remaining = [];  // لسه ما اتقرأتش (بعد آخر كلمة اتطابقت)
+  expectedWords.forEach((w, i) => {
+    if (matched.has(i)) return;
+    if (i > lastMatched) remaining.push(i);
+    else wrong.push(i);
+  });
+  return { matched: matched.size, total: expectedWords.length, wrong, remaining, heard: got.length };
+}
+
+window.Tasmee = {
+  modelReady, modelSize, downloadModel, engine, transcribe,
+  startRecording, resample, compare, normWord, SIZE_MB,
+  get recording() { return !!recorder; },
+  setRecorder(r) { recorder = r; }
+};
+
+</script>
+<script>
+(function boot() {
+  if (!window.AYAT || !window.Tasmee) { return setTimeout(boot, 50); }
+  const $ = (id) => document.getElementById(id);
+  const surahSel = $('surah'), ayahEl = $('ayah'), refEl = $('ref');
+  const mainBtn = $('main'), bar = $('bar'), statusEl = $('status');
+  const resultEl = $('result'), heardEl = $('heard'), scoreEl = $('score');
+  let words = [];           // [{text, el}]
+  let rec = null;
+  let busy = false;
+
+  function status(t) { statusEl.textContent = t; }
+  function progress(f) { bar.querySelector('i').style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; }
+
+  // السور المتاحة
+  const keys = Object.keys(window.AYAT).sort((x, y) => Number(x) - Number(y));
+  keys.forEach((k) => {
+    const o = document.createElement('option');
+    o.value = k; o.textContent = window.AYAT[k].name;
+    surahSel.appendChild(o);
+  });
+  surahSel.value = '001';
+
+  function renderAyah() {
+    const s = window.AYAT[surahSel.value];
+    const v = s.verses[0];
+    ayahEl.innerHTML = '';
+    words = [];
+    const toks = v.words && v.words.length ? v.words : v.t.split(/\s+/);
+    toks.forEach((t, i) => {
+      const sp = document.createElement('span');
+      sp.className = 'w';
+      sp.textContent = t + (i < toks.length - 1 ? ' ' : '');
+      ayahEl.appendChild(sp);
+      words.push({ text: t, el: sp });
+    });
+    refEl.textContent = s.name + ' — آية ' + v.n;
+    resultEl.style.display = 'none';
+  }
+
+  surahSel.onchange = () => { renderAyah(); refresh(); };
+
+  async function refresh() {
+    if (busy) return;
+    const ready = await window.Tasmee.modelReady();
+    bar.classList.remove('on');
+    if (!ready) {
+      mainBtn.textContent = 'نزّل الموديل (' + window.Tasmee.SIZE_MB + ' ميجا)';
+      mainBtn.disabled = false;
+      mainBtn.classList.remove('rec');
+      status('الموديل بينزل مرة واحدة بس، وبعد كده التسميع بيشتغل من غير نت.');
+    } else {
+      mainBtn.textContent = 'ابدأ التسجيل';
+      mainBtn.disabled = false;
+      mainBtn.classList.remove('rec');
+      const sz = await window.Tasmee.modelSize();
+      status('الموديل جاهز' + (sz ? ' (' + (sz / 1048576).toFixed(1) + ' ميجا على الجهاز)' : '') + '.');
+    }
+  }
+
+  async function download() {
+    busy = true;
+    mainBtn.disabled = true;
+    bar.classList.add('on');
+    status('بننزّل…');
+    try {
+      const size = await window.Tasmee.downloadModel((got, total) => {
+        progress(total ? got / total : 0);
+        status('بننزّل ' + (got / 1048576).toFixed(1) + ' من ' + (total ? (total / 1048576).toFixed(1) : window.Tasmee.SIZE_MB) + ' ميجا');
+      });
+      status('خلص التحميل (' + (size / 1048576).toFixed(1) + ' ميجا). الموديل متخزّن على الجهاز.');
+    } catch (e) {
+      status('فشل التحميل: ' + e.message);
+    }
+    busy = false;
+    bar.classList.remove('on');
+    refresh();
+  }
+
+  async function startRec() {
+    try {
+      mainBtn.disabled = true;
+      mainBtn.textContent = 'بنستعد…';
+      rec = await window.Tasmee.startRecording((sec) => status('بنسجّل… ' + sec.toFixed(1) + ' ثانية'));
+      mainBtn.textContent = 'إيقاف والتصحيح';
+      mainBtn.classList.add('rec');
+      mainBtn.disabled = false;
+      status('بنسجّل… اقرأ الآية، وبعد ما تخلص اضغط إيقاف.');
+    } catch (e) {
+      mainBtn.textContent = 'ابدأ التسجيل';
+      mainBtn.disabled = false;
+      status('الميكروفون مش متاح: ' + e.message);
+    }
+  }
+
+  async function stopAndScore() {
+    busy = true;
+    mainBtn.disabled = true;
+    mainBtn.textContent = 'بنفرّغ…';
+    words.forEach((w) => w.el.classList.remove('ok', 'err', 'skip'));
+    try {
+      const { samples, sampleRate } = await rec.stop();
+      rec = null;
+      mainBtn.classList.remove('rec');
+      if (samples.length < sampleRate * 0.4) throw new Error('التسجيل قصير جدًا');
+      const audio = window.Tasmee.resample(samples, sampleRate, 16000);
+      status('بنفرّغ ' + (audio.length / 16000).toFixed(1) + ' ثانية…');
+      const t0 = performance.now();
+      const text = await window.Tasmee.transcribe(audio, 16000);
+      const ms = Math.round(performance.now() - t0);
+      const r = window.Tasmee.compare(words.map((w) => w.text), text);
+      words.forEach((w, i) => {
+        w.el.classList.toggle('ok', r.wrong.indexOf(i) < 0 && r.remaining.indexOf(i) < 0);
+        w.el.classList.toggle('err', r.wrong.indexOf(i) > -1);
+        w.el.classList.toggle('skip', r.remaining.indexOf(i) > -1);
+      });
+      heardEl.textContent = text || '(مسمعناش حاجة)';
+      scoreEl.innerHTML = 'اتطابق <b class="num">' + r.matched + '</b> من <b class="num">' + r.total +
+        '</b> كلمة في <b class="num">' + ms + '</b> مللي' +
+        (r.wrong.length ? ' — <b class="num">' + r.wrong.length + '</b> غلط' : '') +
+        (r.remaining.length ? ' — <b class="num">' + r.remaining.length + '</b> لسه ما اتقرأش' : '');
+      resultEl.style.display = 'block';
+      status('خلص.');
+      window.__lastResult = { text, matched: r.matched, total: r.total, wrong: r.wrong.length, ms };
+    } catch (e) {
+      status('مشكلة: ' + e.message);
+    }
+    busy = false;
+    mainBtn.disabled = false;
+    mainBtn.textContent = 'ابدأ التسجيل';
+  }
+
+  mainBtn.onclick = async () => {
+    if (busy) return;
+    const ready = await window.Tasmee.modelReady();
+    if (!ready) return download();
+    if (rec) return stopAndScore();
+    return startRec();
+  };
+
+  $('again').onclick = () => {
+    resultEl.style.display = 'none';
+    words.forEach((w) => w.el.classList.remove('ok', 'err', 'skip'));
+    status('');
+  };
+
+  renderAyah();
+  refresh();
+})();
+</script>
+</body>
+</html>
