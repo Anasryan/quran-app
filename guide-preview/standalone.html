@@ -156,7 +156,7 @@ const SECTIONS = [
 ];
 
 const app=document.getElementById('app');
-let mode='state', cur=null;
+let mode='hash', cur=null;
 
 function cnt(n){
   if(n===1) return 'خطوة واحدة';
@@ -164,6 +164,15 @@ function cnt(n){
   if(n>=3&&n<=10) return n+' خطوات';
   return n+' خطوة';
 }
+
+/* زرار فوق، لازم يتعمل قبل أول رسم */
+const toTop=document.createElement('button');
+toTop.id='toTop'; toTop.type='button'; toTop.setAttribute('aria-label','فوق');
+toTop.textContent='↑';
+toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+document.body.appendChild(toTop);
+function onScroll(){toTop.classList.toggle('on',window.scrollY>500);}
+window.addEventListener('scroll',onScroll,{passive:true});
 
 function indexView(){
   document.title='دليل غيث الرحمن';
@@ -230,7 +239,6 @@ function openSection(i){
     return;
   }
   show(i);
-  try{history.pushState({g:SECTIONS[i].id},'');}catch(e){}
 }
 
 function goIndex(){
@@ -238,7 +246,6 @@ function goIndex(){
     if(location.hash===''||location.hash==='#/'||location.hash==='#'){show(null);}else{location.hash='#/';}
     return;
   }
-  if(cur!==null){history.back();return;}
   show(null);
 }
 
@@ -250,30 +257,18 @@ app.addEventListener('click',e=>{
 });
 
 window.addEventListener('hashchange',()=>{if(mode==='hash'){route();}});
-window.addEventListener('popstate',ev=>{
-  if(mode==='hash'){route();return;}
-  const g=ev.state&&ev.state.g;
-  const i=g?SECTIONS.findIndex(s=>s.id===g):-1;
-  show(i<0?null:i);
-});
 
-/* الـhash مش بيشتغل جوه htmlpreview (الـbase على راو.githubusercontent)،
-   فبنختبر الأول: لو الـURL اتغير بنروح hash mode، ولو اترفض بنشتغل بالحالة بس. */
+/* htmlpreview بيحط base على raw.githubusercontent، فأي تغيير في الـURL
+   (hash أو pushState) بيرفض أو بيقلب الصفحة نص خام.
+   بنجرّب الأول: نجح يبقى hash mode، اترفض يبقى تنقّل بالحالة بس. */
 try{
   history.replaceState(history.state,'', location.hash?location.href:'#/');
   mode='hash';
 }catch(err){
   mode='state';
 }
-if(mode==='hash'){route();}else{show(null);}
 
-const toTop=document.createElement('button');
-toTop.id='toTop'; toTop.type='button'; toTop.setAttribute('aria-label','فوق');
-toTop.textContent='↑';
-toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
-document.body.appendChild(toTop);
-function onScroll(){toTop.classList.toggle('on',window.scrollY>500);}
-window.addEventListener('scroll',onScroll,{passive:true});
+if(mode==='hash'){route();}else{show(null);}
 </script>
 </body>
 </html>
