@@ -75,13 +75,63 @@ async function engine() {
   try { return await enginePromise; } catch (e) { enginePromise = null; throw e; }
 }
 
-async function transcribe(samples, sr) {
+async function transcribeOne(samples, sr) {
   const r = await engine();
   const st = r.createStream();
   st.acceptWaveform(sr, samples);
   r.decode(st);
   const res = r.getResult(st);
   return String((res && res.text) || '');
+}
+
+/* تقسيم الصوت على الصمت: طاقة قصيرة المدى لكل إطار، وأي وقفة ٠٫٣ ث تقفل المقطع.
+   بيرجّع مقاطع بالـsamples، ولو ملقاش غير مقطع واحد بيرجّع الملف كله. */
+function splitOnSilence(samples, sr, opts) {
+  const o = Object.assign({ frame: 0.025, hop: 0.010, silence: 0.3, minSeg: 0.5, pad: 0.12, floorDb: 6 }, opts || {});
+  const fl = Math.max(1, Math.round(o.frame * sr));
+  const hl = Math.max(1, Math.round(o.hop * sr));
+  const n = samples.length;
+  if (n < fl * 4) return [{ start: 0, end: n }];
+  const frames = Math.floor((n - fl) / hl) + 1;
+  const db = new Float32Array(frames);
+  for (let f = 0; f < frames; f++) {
+    const s = f * hl;
+    let sum = 0;
+    for (let i = 0; i < fl; i++) { const v = samples[s + i]; sum += v * v; }
+    db[f] = 10 * Math.log10(sum / fl + 1e-12);
+  }
+  const sorted = Float32Array.from(db).sort();
+  const pct = (q) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))];
+  const noise = pct(0.10), loud = pct(0.95);
+  const thr = Math.min(loud - 3, Math.max(noise + o.floorDb, noise + 0.35 * (loud - noise)));
+  const gapFrames = Math.round(o.silence / o.hop);
+  const segs = [];
+  let start = -1, last = -1;
+  for (let f = 0; f < frames; f++) {
+    const on = db[f] > thr;
+    if (on) { if (start < 0) start = f; last = f; }
+    else if (start >= 0 && f - last > gapFrames) { segs.push([start, last]); start = -1; }
+  }
+  if (start >= 0) segs.push([start, last]);
+  const padF = Math.round(o.pad * sr), minF = Math.round(o.minSeg * sr);
+  const out = [];
+  segs.forEach((sg) => {
+    const a = Math.max(0, sg[0] * hl - padF);
+    const b = Math.min(n, sg[1] * hl + fl + padF);
+    if (b - a >= minF) out.push({ start: a, end: b });
+  });
+  return out.length ? out : [{ start: 0, end: n }];
+}
+
+async function transcribe(samples, sr) {
+  const segs = splitOnSilence(samples, sr);
+  if (segs.length <= 1) return transcribeOne(samples, sr);
+  const parts = [];
+  for (let i = 0; i < segs.length; i++) {
+    const t = await transcribeOne(samples.subarray(segs[i].start, segs[i].end), sr);
+    if (t) parts.push(t);
+  }
+  return parts.join(' ');
 }
 
 async function startRecording(onTick) {
@@ -191,7 +241,7 @@ function compare(expectedWords, heardText) {
 }
 
 window.Tasmee = {
-  modelReady, modelSize, downloadModel, engine, transcribe,
+  modelReady, modelSize, downloadModel, engine, transcribe, transcribeOne, splitOnSilence,
   startRecording, resample, compare, normWord, SIZE_MB,
   get recording() { return !!recorder; },
   setRecorder(r) { recorder = r; }
