@@ -56,6 +56,11 @@
   .steps li{counter-increment:s;position:relative;padding:0 46px 0 0;
     margin:0;font-size:16.5px;line-height:1.9;text-align:right}
   .steps li+li{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+  .steps li.g{counter-increment:none;border-top:1px solid var(--line);margin-top:24px;
+    padding:20px 0 0;font-size:13px;line-height:1.6;color:var(--soft);font-weight:500}
+  .steps li.g:first-child{border-top:0;margin-top:0;padding-top:0}
+  .steps li.g::before{content:none}
+  .steps li.g+li{border-top:0;margin-top:12px;padding-top:0}
   .steps li::before{content:counter(s);position:absolute;right:0;top:4px;
     width:26px;height:26px;border-radius:7px;background:var(--green);color:#fff;
     font-size:12.5px;font-weight:600;display:flex;align-items:center;
@@ -158,11 +163,25 @@ const SECTIONS = [
 const app=document.getElementById('app');
 let mode='hash', cur=null;
 
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>String(n).replace(/[0-9]/g,d=>AR[+d]);
+
+/* عناوين فرعية جوه الأقسام: رقم الخطوة اللي العنوان بيبدأ قبلها */
+const GROUPS={
+  browse:{1:'الرئيسية',3:'المصحف'},
+  tafsir:{1:'فتح التفسير',5:'الحفظ والأوفلاين'},
+  wird:{1:'الورد',8:'المراجعة',14:'الحفظ',15:'التسميع'},
+  tadabbur:{1:'التدبر',3:'المتشابهات',5:'قصص القرآن'},
+  marks:{1:'العلامات والتلوين',3:'الوصايا'},
+  lessons:{1:'المسارات',4:'جوه الدرس'},
+  tools:{1:'الإعدادات',4:'طلابي والمصادر',6:'الأوفلاين'}
+};
+
 function cnt(n){
   if(n===1) return 'خطوة واحدة';
   if(n===2) return 'خطوتين';
-  if(n>=3&&n<=10) return n+' خطوات';
-  return n+' خطوة';
+  if(n>=3&&n<=10) return ar(n)+' خطوات';
+  return ar(n)+' خطوة';
 }
 
 /* زرار فوق، لازم يتعمل قبل أول رسم */
@@ -179,7 +198,7 @@ function indexView(){
   let cards='';
   SECTIONS.forEach((s,i)=>{
     cards+='<a class="card" href="#/'+s.id+'" data-i="'+i+'">'
-      +'<span class="num">'+(i+1)+'</span>'
+      +'<span class="num">'+ar(i+1)+'</span>'
       +'<span class="t">'+s.title+'</span>'
       +'<span class="c">'+cnt(s.steps.length)+'</span></a>';
   });
@@ -197,7 +216,11 @@ function sectionView(i){
   const s=SECTIONS[i];
   document.title=s.title+' — دليل غيث الرحمن';
   let lis='';
-  s.steps.forEach(t=>{lis+='<li>'+t+'</li>';});
+  const g=GROUPS[s.id]||{};
+  s.steps.forEach((t,k)=>{
+    if(g[k+1]){lis+='<li class="g">'+g[k+1]+'</li>';}
+    lis+='<li>'+t+'</li>';
+  });
   const prev=i>0?SECTIONS[i-1]:null;
   const next=i<SECTIONS.length-1?SECTIONS[i+1]:null;
   let pager='';
