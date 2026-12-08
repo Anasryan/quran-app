@@ -48,6 +48,7 @@
   .row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
   .hint{font-size:13px;color:var(--soft);margin:2px 2px 0}
   .num{font-variant-numeric:tabular-nums}
+  .extra{margin-top:6px;font-size:14px;line-height:1.8;color:var(--soft);font-weight:500}.extra.note{font-size:12.5px;opacity:.85}
 </style>
 </head>
 <body>
@@ -624,6 +625,24 @@ function lcsMatch(a, b) {
   return matched;
 }
 
+function lcsPairs(a, b) {
+  const n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Int16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const pairs = [];
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { pairs.push([i, j]); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else j++;
+  }
+  return pairs;
+}
+
 /* بيقارن اللي اتسمع بكلمات الآية، وبيرجّع خريطة الكلمات الغلط */
 function compare(expectedWords, heardText) {
   const expected = expectedWords.map(spellWord);
@@ -637,8 +656,24 @@ function compare(expectedWords, heardText) {
     if (i > lastMatched) remaining.push(i);
     else wrong.push(i);
   });
+  /* عرض بس: الكلمات المسموعة اللي برّه المطابقة. لو الكلمة من كلمات الآية يبقى إعادة (عادي)، غير كده زيادة وبنقول مكانها */
+  const pairs = lcsPairs(expected, got), gm = new Set(pairs.map((p) => p[1]));
+  const inVerse = new Set(expected);
+  let repeats = 0;
+  const extra = { start: 0, middle: 0, end: 0, total: 0 };
+  if (pairs.length) {
+    /* بنقسّم على فجوات بين المطابقات. كلمة مسموعة مبدّلة بكلمة من الآية بتتعدّ علامة مش زيادة، فبنطرح كلمات الآية الناقصة في نفس الفجوة */
+    const bounds = [[-1, -1], ...pairs, [expected.length, got.length]];
+    for (let k = 0; k < bounds.length - 1; k++) {
+      const [ei, gi] = bounds[k], [ej, gj] = bounds[k + 1];
+      let g = 0;
+      for (let j = gi + 1; j < gj; j++) { if (inVerse.has(got[j])) repeats++; else g++; }
+      const e = ej - ei - 1, n = Math.max(0, g - e);
+      if (n) { extra[k === 0 ? 'start' : k === bounds.length - 2 ? 'end' : 'middle'] += n; extra.total += n; }
+    }
+  }
   const farOff = matched.size === 0 && got.length >= Math.max(3, expected.length);
-  return { matched: matched.size, total: expectedWords.length, wrong, remaining, heard: got.length, mismatch: farOff };
+  return { matched: matched.size, total: expectedWords.length, wrong, remaining, heard: got.length, mismatch: farOff, extra, repeats };
 }
 
 window.Tasmee = {
@@ -766,15 +801,31 @@ window.Tasmee = {
         w.el.classList.toggle('skip', r.remaining.indexOf(i) > -1);
       });
       heardEl.textContent = text || '(مسمعناش حاجة)';
-      scoreEl.innerHTML = (r.mismatch
-        ? 'اللي اتسمع مش الآية المختارة (' + r.heard + ' كلمة مسموعة)'
-        : 'اتطابق <b class="num">' + r.matched + '</b> من <b class="num">' + r.total +
-        '</b> كلمة في <b class="num">' + ms + '</b> مللي' +
-        (r.wrong.length ? ' — <b class="num">' + r.wrong.length + '</b> غلط' : '') +
-        (r.remaining.length ? ' — <b class="num">' + r.remaining.length + '</b> لسه ما اتقرأش' : ''));
+      const where = [];
+      if (r.extra.start) where.push('في الأول');
+      if (r.extra.middle) where.push('في الوسط');
+      if (r.extra.end) where.push('في الآخر');
+      const marks = r.wrong.length + r.remaining.length;
+      let h;
+      if (r.mismatch) {
+        h = 'اللي اتسمع مش الآية المختارة (' + r.heard + ' كلمة مسموعة)';
+      } else {
+        h = 'اتغطّى <b class="num">' + r.matched + '</b> من <b class="num">' + r.total +
+          '</b> كلمات الآية في <b class="num">' + ms + '</b> مللي' +
+          (r.wrong.length ? ' — <b class="num">' + r.wrong.length + '</b> غلط' : '') +
+          (r.remaining.length ? ' — <b class="num">' + r.remaining.length + '</b> لسه ما اتقرأش' : '');
+        if (r.extra.total) {
+          h += '<div class="extra" id="extra">واتسمع معاهم <b class="num">' + r.extra.total + '</b> ' +
+            (r.extra.total === 1 ? 'كلمة زيادة' : 'كلمات زيادة') + ' مش من الآية (' + where.join(' و') + ')</div>';
+        } else if (!marks) {
+          h += '<div class="extra" id="extra">اتغطّت كل الكلمات بدون زيادة' + (r.repeats ? ' (فيه إعادة كلمات، وده عادي)' : '') + '</div>';
+        }
+        h += '<div class="extra note" id="covnote">التغطية مش معناها إن التلاوة سليمة</div>';
+      }
+      scoreEl.innerHTML = h;
       resultEl.style.display = 'block';
       status('خلص.');
-      window.__lastResult = { text, matched: r.matched, total: r.total, wrong: r.wrong.length, ms };
+      window.__lastResult = { text, matched: r.matched, total: r.total, wrong: r.wrong.length, remaining: r.remaining.length, extra: r.extra, repeats: r.repeats, ms };
     } catch (e) {
       status('مشكلة: ' + e.message);
     }
