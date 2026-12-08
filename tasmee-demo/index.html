@@ -83,7 +83,8 @@
 <script src="https://cdn.jsdelivr.net/gh/Anasryan/quran-app@preview/tasmee-demo/ayat.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/Anasryan/quran-app@preview/tasmee-demo/asr.js"></script>
 <script>
-(function () {
+(function boot() {
+  if (!window.AYAT || !window.Tasmee) { return setTimeout(boot, 50); }
   const $ = (id) => document.getElementById(id);
   const surahSel = $('surah'), ayahEl = $('ayah'), refEl = $('ref');
   const mainBtn = $('main'), bar = $('bar'), statusEl = $('status');
