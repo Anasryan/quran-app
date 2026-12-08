@@ -55,8 +55,9 @@ async function downloadModel(onProgress) {
 async function engine() {
   if (enginePromise) return enginePromise;
   enginePromise = (async () => {
-    const { initASRModule, OfflineRecognizer } = await import('./vendor/sherpaw/index.js');
-    const { loadVirtualData } = await import('./vendor/sherpaw/preloader.js');
+    const VENDOR = 'https://cdn.jsdelivr.net/gh/Anasryan/quran-app@preview/tasmee-demo/vendor/sherpaw/';
+    const { initASRModule, OfflineRecognizer } = await import(VENDOR + 'index.js');
+    const { loadVirtualData } = await import(VENDOR + 'preloader.js');
     const c = await caches.open(MCACHE);
     const mres = await c.match(MODEL_URL);
     const tres = await c.match(TOKENS_URL);
