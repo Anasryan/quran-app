@@ -3,61 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>دليل غيث الرحمن — معاينة</title>
+<title>دليل غيث الرحمن</title>
 <style>
   :root{
-    --bg:#f7f4ec; --card:#fffdf7; --ink:#221f18; --soft:#6b6350; --line:#e2dbc9;
-    --accent:#1f6f54; --accent-soft:#e9f2ee; --num:#1f6f54;
+    --bg:#F5EEE6; --card:#FBF6EF; --ink:#4B463F; --soft:#6E675B;
+    --line:#D5C8B6; --act:#C59878; --act-ink:#775344; --green:#1F6F54;
+    --shadow:0 2px 6px rgba(120,100,80,.08);
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#14150f; --card:#1d1f18; --ink:#ece7d9; --soft:#a29b88; --line:#31342a;
-      --accent:#63c39c; --accent-soft:#1b2b24; --num:#63c39c;
+      --bg:#1A1714; --card:#221F1A; --ink:#E7DFD2; --soft:#A79C8B;
+      --line:#3B342B; --act:#C59878; --act-ink:#E0BFA4; --green:#276B4F;
+      --shadow:0 2px 6px rgba(0,0,0,.35);
     }
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
-  body{background:var(--bg);color:var(--ink);font:17px/1.9 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    padding:16px 14px calc(96px + env(safe-area-inset-bottom))}
-  .wrap{max-width:640px;margin:0 auto}
-  header{margin:6px 2px 0}
-  h1{font-size:21px;margin:0 0 4px;font-weight:700}
-  .sub{font-size:13px;color:var(--soft)}
-  nav{display:flex;flex-wrap:wrap;gap:4px;position:sticky;top:0;z-index:20;
-    margin:10px -14px 12px;padding:6px 14px;background:var(--bg);
-    border-bottom:1px solid transparent;transition:border-color .15s}
-  nav.stuck{border-bottom-color:var(--line);box-shadow:0 8px 14px -10px rgba(0,0,0,.45)}
-  nav a{font-size:12.5px;text-decoration:none;color:var(--ink);border:1px solid var(--line);
-    background:var(--card);border-radius:999px;padding:3px 8px;white-space:nowrap}
-  nav a .n{font-size:10px;color:var(--soft);margin-inline-end:4px}
-  nav a:active{background:var(--accent-soft)}
-  section{background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:16px 16px 8px;margin-bottom:14px;scroll-margin-top:var(--navh,64px)}
-  h2{font-size:18px;margin:0 0 12px;font-weight:700}
-  ol{list-style:none;margin:0;padding:0;counter-reset:s}
-  ol li{counter-increment:s;position:relative;padding:0 34px 0 0;margin:0 0 12px;font-size:16.5px}
-  ol li::before{content:counter(s);position:absolute;right:0;top:2px;width:24px;height:24px;
-    border-radius:50%;background:var(--accent-soft);color:var(--num);font-size:13px;font-weight:700;
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"IBM Plex Sans Arabic","Noto Naskh Arabic",sans-serif;
+    font-size:16.5px;line-height:1.9;font-weight:500;letter-spacing:0;
+    text-align:right;-webkit-text-size-adjust:100%;
+    padding:0 0 calc(44px + env(safe-area-inset-bottom))}
+  .wrap{max-width:33rem;margin:0 auto;padding:0 18px}
+
+  header.idx{padding:28px 0 0}
+  h1{font-size:23px;line-height:1.5;margin:0 0 6px;font-weight:500}
+  .sub{font-size:12.5px;line-height:1.6;color:var(--soft)}
+
+  .index{display:grid;gap:12px;margin:24px 0 0}
+  .card{display:flex;align-items:center;gap:12px;background:var(--card);
+    border-radius:20px;padding:16px;text-decoration:none;color:var(--ink);
+    box-shadow:var(--shadow);min-height:66px}
+  .card:active{background:var(--act);color:#3B2A21}
+  .card:active .c,.card:active .num{color:#3B2A21;border-color:#3B2A21}
+  .card .num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;
+    border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:600;
     display:flex;align-items:center;justify-content:center;line-height:1}
-  footer{font-size:13px;color:var(--soft);text-align:center;margin-top:20px;line-height:1.7}
-  .top{display:block;text-align:center;font-size:13px;color:var(--soft);text-decoration:none;margin-top:8px}
+  .card .t{flex:1 1 auto;font-size:18px;line-height:1.5}
+  .card .c{flex:0 0 auto;font-size:12px;line-height:1.6;color:var(--soft);white-space:nowrap}
+
+  .topbar{position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+  .topbar .row{max-width:33rem;margin:0 auto;padding:6px 18px;
+    display:flex;align-items:center;gap:10px}
+  .back{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font:inherit;
+    font-size:14px;font-weight:500;color:var(--act-ink);background:none;border:0;
+    padding:0 2px;min-height:44px;cursor:pointer}
+  .topbar h2{flex:1 1 auto;margin:0;font-size:18px;line-height:1.5;
+    font-weight:500;text-align:right}
+
+  .steps{list-style:none;margin:20px 0 0;padding:0;counter-reset:s}
+  .steps li{counter-increment:s;position:relative;padding:0 46px 0 0;
+    margin:0;font-size:16.5px;line-height:1.9;text-align:right}
+  .steps li+li{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+  .steps li::before{content:counter(s);position:absolute;right:0;top:4px;
+    width:26px;height:26px;border-radius:7px;background:var(--green);color:#fff;
+    font-size:12.5px;font-weight:600;display:flex;align-items:center;
+    justify-content:center;line-height:1;font-feature-settings:"tnum"}
+
+  .pager{display:flex;gap:10px;margin:26px 0 0}
+  .pager a{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;
+    min-height:44px;text-align:center;padding:8px 10px;border-radius:22px;
+    background:var(--card);box-shadow:var(--shadow);text-decoration:none;
+    color:var(--ink);font-size:14px;line-height:1.5}
+  .pager a:active{background:var(--act);color:#3B2A21}
+  .pager a span{font-size:11.5px;line-height:1.4;color:var(--soft);margin-top:2px}
+  .pager a:active span{color:#3B2A21}
+
+  footer{font-size:12px;line-height:1.6;color:var(--soft);text-align:center;margin:28px 0 0}
+
   #toTop{position:fixed;bottom:18px;left:16px;width:44px;height:44px;border-radius:50%;
-    border:1px solid var(--line);background:var(--card);color:var(--accent);font-size:20px;
-    line-height:1;display:flex;align-items:center;justify-content:center;padding:0;
-    box-shadow:0 2px 10px rgba(0,0,0,.14);opacity:0;pointer-events:none;transition:opacity .18s;z-index:30}
+    border:0;background:var(--card);color:var(--act-ink);font-size:19px;line-height:1;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .18s;z-index:30}
   #toTop.on{opacity:1;pointer-events:auto}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>دليل غيث الرحمن</h1>
-    <div class="sub">معاينة النص كامل قبل ما يدخل التطبيق</div>
-  </header>
-  <nav id="nav"></nav>
-  <main id="main"></main>
-  <footer>غيث الرحمن — نسخة أولى</footer>
-</div>
+<div id="app"></div>
 <script>
 const SECTIONS = [
  {id:'browse', title:'التصفح', steps:[
@@ -132,36 +155,82 @@ const SECTIONS = [
  ]}
 ];
 
-const nav=document.getElementById('nav');
-const main=document.getElementById('main');
-SECTIONS.forEach((s,i)=>{
-  const a=document.createElement('a');
-  a.href='#'+s.id;
-  const num=document.createElement('span'); num.className='n'; num.textContent=(i+1);
-  a.appendChild(num); a.appendChild(document.createTextNode(s.title));
-  nav.appendChild(a);
-  const sec=document.createElement('section');
-  sec.id=s.id;
-  const h=document.createElement('h2'); h.textContent=s.title; sec.appendChild(h);
-  const ol=document.createElement('ol');
-  s.steps.forEach(t=>{const li=document.createElement('li');li.textContent=t;ol.appendChild(li);});
-  sec.appendChild(ol);
-  main.appendChild(sec);
-});
+const app=document.getElementById('app');
+function cnt(n){
+  if(n===1) return 'خطوة واحدة';
+  if(n===2) return 'خطوتين';
+  if(n>=3&&n<=10) return n+' خطوات';
+  return n+' خطوة';
+}
+
+function indexView(){
+  document.title='دليل غيث الرحمن';
+  let cards='';
+  SECTIONS.forEach((s,i)=>{
+    cards+='<a class="card" href="#/'+s.id+'">'
+      +'<span class="num">'+(i+1)+'</span>'
+      +'<span class="t">'+s.title+'</span>'
+      +'<span class="c">'+cnt(s.steps.length)+'</span></a>';
+  });
+  app.innerHTML=
+    '<div class="wrap"><header class="idx">'
+    +'<h1>دليل غيث الرحمن</h1>'
+    +'<div class="sub">النص الكامل قبل ما يدخل التطبيق. اختار قسم تقراه لوحده.</div>'
+    +'</header>'
+    +'<div class="index">'+cards+'</div>'
+    +'<footer>غيث الرحمن، نسخة أولى</footer>'
+    +'</div>';
+}
+
+function sectionView(i){
+  const s=SECTIONS[i];
+  document.title=s.title+' — دليل غيث الرحمن';
+  let lis='';
+  s.steps.forEach(t=>{lis+='<li>'+t+'</li>';});
+  const prev=i>0?SECTIONS[i-1]:null;
+  const next=i<SECTIONS.length-1?SECTIONS[i+1]:null;
+  let pager='';
+  if(prev||next){
+    pager='<div class="pager">'
+      +(prev?'<a href="#/'+prev.id+'">'+prev.title+'<span>القسم اللي قبله</span></a>':'')
+      +(next?'<a href="#/'+next.id+'">'+next.title+'<span>القسم اللي بعده</span></a>':'')
+      +'</div>';
+  }
+  app.innerHTML=
+    '<div class="topbar"><div class="row">'
+    +'<button class="back" type="button" onclick="goIndex()">→ الأقسام</button>'
+    +'<h2>'+s.title+'</h2>'
+    +'</div></div>'
+    +'<div class="wrap">'
+    +'<ol class="steps">'+lis+'</ol>'
+    +pager
+    +'<footer>غيث الرحمن، نسخة أولى</footer>'
+    +'</div>';
+}
+
+function goIndex(){
+  if(location.hash===''||location.hash==='#/'||location.hash==='#'){render();}
+  else{location.hash='#/';}
+}
+
+function render(){
+  const raw=decodeURIComponent(location.hash.replace(/^#\/?/,''));
+  const i=SECTIONS.findIndex(s=>s.id===raw);
+  if(raw===''||i<0){indexView();}else{sectionView(i);}
+  window.scrollTo(0,0);
+  onScroll();
+}
+window.addEventListener('hashchange',render);
 
 const toTop=document.createElement('button');
 toTop.id='toTop'; toTop.type='button'; toTop.setAttribute('aria-label','فوق');
 toTop.textContent='↑';
 toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 document.body.appendChild(toTop);
-const onScroll=()=>{
-  toTop.classList.toggle('on',window.scrollY>600);
-  nav.classList.toggle('stuck',nav.getBoundingClientRect().top<=0.5);
-};
+function onScroll(){toTop.classList.toggle('on',window.scrollY>500);}
 window.addEventListener('scroll',onScroll,{passive:true});
-onScroll();
-const setNavH=()=>document.documentElement.style.setProperty('--navh',(nav.offsetHeight+10)+'px');
-setNavH(); window.addEventListener('resize',setNavH);
+
+render();
 </script>
 </body>
 </html>
