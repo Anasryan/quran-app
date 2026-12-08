@@ -713,7 +713,7 @@ window.Tasmee = {
   function fillRange() {
     const n = window.AYAT[surahSel.value].verses.length;
     [vfromSel, vtoSel].forEach((sel) => { sel.innerHTML = ''; for (let i = 1; i <= n; i++) { const o = document.createElement('option'); o.value = i; o.textContent = i; sel.appendChild(o); } });
-    vfromSel.value = '1'; vtoSel.value = '1';
+    vfromSel.value = '1'; vtoSel.value = String(n);
   }
   function renderAyah() {
     const s = window.AYAT[surahSel.value];
