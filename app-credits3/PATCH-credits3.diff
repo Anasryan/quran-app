@@ -1,0 +1,86 @@
+# app-credits3: meanings generator fixed at the source (word-level alignment), 5 files regenerated
+
+## assets/index-Nab438908.js - removes the __maMap offset table; the bundle is back to app-hifz2
+--- a/app/assets/index-Nab438908.js
++++ b/app/assets/index-Nab438908.js
+@@ -58,9 +58,7 @@
+       <button class="btn share-do">مشاركة</button>
+       <button class="btn ghost share-dl">تنزيل الصورة</button>
+     </div>
+-  </div>`);n.append(s,a),e.appendChild(n),requestAnimationFrame(()=>a.classList.add("open"));const i=()=>n.remove();s.addEventListener("click",i),a.querySelector(".share-x").addEventListener("click",i);let r="none";const l=a.querySelector(".share-prev");let d=null;const c=async()=>{l.innerHTML='<div class="muted">بيجهّز الصورة…</div>';try{d=await Ss(t,{mode:r}),d.className="share-canvas",l.innerHTML="",l.appendChild(d)}catch(p){console.error(p),l.innerHTML='<div class="empty-note">تعذر تجهيز الصورة على الجهاز ده.</div>'}};for(const p of a.querySelectorAll(".share-opt"))p.disabled||p.addEventListener("click",()=>{r=p.dataset.k;for(const m of a.querySelectorAll(".share-opt")){const f=m===p;m.classList.toggle("on",f),m.setAttribute("aria-pressed",String(f))}c()});a.querySelector(".share-do").addEventListener("click",async()=>{d&&await Cs(d,t)});const u=a.querySelector(".share-dl");fa()?u.remove():u.addEventListener("click",()=>{d&&ma(d,t)}),await c()}const Mn=30,oe=3;/* معاني الكلمات بتيجي بترتيب كلمات الناشر. في ٦ آيات الترتيب مش واحد، وده جدولها: كل عنصر = فهارس المعاني اللي تخص كلمة من كلماتنا بالترتيب، و"+" بتضم أكتر من معنى لكلمة واحدة، والعنصر الفاضي معناه مفيش معنى للكلمة دي. 2:1: الناشر بيرقّم «الم» رقم ٥ لأن البسملة محسوبة قبله، فالمعنى في الخانة ٤. 2:181 و8:6 و13:37: الناشر بيقسم «بعد ما» كلمتين (بعد، ما). 15:7: الناشر عنده «لوما» كلمة واحدة، فالمعنى بيروح على «لو» و«ما» سايبها من غير معنى. 37:130: الناشر بيقسم «إل ياسين» كلمتين، والمعنيين بيتجمعوا على كلمتنا الواحدة. */
+-const __maMap={"2:1":"4","2:181":"0,1,2+3,4,5,6,7,8,9,10,11,12,13","8:6":"0,1,2,3+4,5,6,7,8,9,10,11","13:37":"0,1,2,3,4,5,6,7+8,9,10,11,12,13,14,15,16,17,18,19","15:7":"0,,1,2,3,4,5,6","37:130":"0,1,2+3"};
+-async function Ss(t,{mode:e="none"}={}){const{surah:n,ayah:s}=K(t),[a,i]=await Promise.all([Le(n,s),lt(n)]),l=(await ne(a.page,{})).pane,d=document.createElement("div");d.style.cssText="position:fixed;left:-20000px;top:0;background:transparent;pointer-events:none;",d.appendChild(l),document.body.appendChild(d),l.classList.remove("pending"),l.style.setProperty("--mfs",`${Mn}px`),l.style.width="auto",l.style.padding="0",await new Promise(L=>requestAnimationFrame(L));try{await document.fonts.ready}catch{}await new Promise(L=>setTimeout(L,200));const c=getComputedStyle(l),u=(l.style.getPropertyValue("--mfam")||"").replace(/'/g,"").trim()||"Amiri Quran",p=parseFloat(c.fontSize)||Mn,f=[...l.querySelectorAll(".mline")].filter(L=>L.querySelector(`[data-key="${t}"]`)),v=l.getBoundingClientRect(),k=f.map(L=>{const D=[...L.querySelectorAll(".mw, .mnum")].filter(B=>B.dataset.key===t),I=D.map(B=>B.getBoundingClientRect());return{words:D.map((B,H)=>({node:B,rect:I[H]})),left:Math.min(...I.map(B=>B.left))-v.left,right:Math.max(...I.map(B=>B.right))-v.left}}),j=Math.max(...k.map(L=>L.right-L.left)),_=k.length,R=46,T=1080,y=T-2*R,M=y/j,$=_*(p*M*2.05),P=96,A=86,x=document.createElement("canvas").getContext("2d");x.font='22px "Plex Arabic"';let b="",z=[],F=0;if(e==="tafsir")try{const L=await ia(n);b=L&&L[String(s)]||""}catch{b=""}if(e==="meanings")try{const L=await Ga(n),D=L&&L[`${n}:${s}`]||[],I=a.words||[],__sp=__maMap[n+":"+s];let B;if(__sp){B=[];__sp.split(",").forEach((gp,U)=>{const tx=(gp?gp.split("+"):[]).map(x=>String(D[+x]||"").trim()).filter(Boolean).join(" ");tx&&B.push({word:I[U]||"",text:tx})})}else B=D.map((H,U)=>({word:I[U]||"",text:String(H||"").trim()})).filter(H=>H.text);z=B.slice(0,6).map(H=>({word:H.word,text:H.text.length>95?`${H.text.slice(0,93).trim()}…`:H.text})),F=Math.max(0,B.length-6)}catch{z=[]}const N=b?Ln(x,b,y):[];let W=0;const V=[];if(z.length)for(const L of z){const D=Ln(x,L.text,y-150).slice(0,2);V.push({word:L.word,lines:D}),W+=D.length*34+8}const Q=(b?56+N.length*38:0)+(z.length?54+W+(F?30:0):0),E=P+$+Q+A,q=document.createElement("canvas");q.width=T*oe,q.height=Math.round(E)*oe;const h=q.getContext("2d");h.scale(oe,oe),h.fillStyle=xs,h.fillRect(0,0,T,E),h.strokeStyle=It,h.lineWidth=3,h.strokeRect(18,18,T-36,E-36),h.lineWidth=1,h.strokeRect(26,26,T-52,E-52),h.fillStyle=Re,h.textAlign="center",h.textBaseline="middle",h.font=`${p*M}px "${u}"`,k.forEach((L,D)=>{const I=P+(D+.5)*($/_),B=(L.left+L.right)/2;for(const{node:H,rect:U}of L.words){const J=T/2+(U.left-v.left+U.width/2-B)*M;h.fillText(H.textContent,J,I)}}),h.textAlign="center";let w=P+$;if(z.length){h.font='600 20px "Plex Arabic"',h.fillStyle=It,h.fillText("معاني الكلمات",T/2,w+26),w+=44;for(const L of V){h.textAlign="right",h.font='600 20px "Plex Arabic"',h.fillStyle=It,h.fillText(L.word,T-R,w+18),h.textAlign="right",h.font='21px "Plex Arabic"',h.fillStyle=Re;for(const D of L.lines)h.fillText(D,T-R-130,w+18),w+=34;w+=8}F&&(h.textAlign="center",h.font='19px "Plex Arabic"',h.fillStyle=Sn,h.fillText(`و${g(F)} كلمة تانية ليها معنى في التطبيق`,T/2,w+18)),h.textAlign="center"}if(b){h.font='600 20px "Plex Arabic"',h.fillStyle=It,h.fillText("من المختصر في تفسير القرآن الكريم",T/2,w+26),w+=46,h.font='22px "Plex Arabic"',h.fillStyle=Re;for(const L of N)h.fillText(L,T/2,w+18),w+=38}return h.font='600 20px "Plex Arabic"',h.fillStyle=Sn,h.fillText(`سورة ${i.name_arabic} • الآية ${g(s)}`,T/2,E-46),h.font='600 18px "Plex Arabic"',h.fillStyle=It,h.fillText("غيث الرحمن",T/2,62),d.remove(),q}let bt=null,vt=null;function he(){bt&&(bt.remove(),bt=null)}async function Tn(t,{onChange:e}={}){he();const{surah:n,ayah:s}=K(t),[a,i]=await Promise.all([Le(n,s),lt(n)]),r=document.getElementById("sheet-root");bt=o('<div class="amenu-wrap"></div>');const l=o('<div class="sheet-overlay open" style="z-index:44"></div>'),d=o(`<div class="amenu" role="menu">
++  </div>`);n.append(s,a),e.appendChild(n),requestAnimationFrame(()=>a.classList.add("open"));const i=()=>n.remove();s.addEventListener("click",i),a.querySelector(".share-x").addEventListener("click",i);let r="none";const l=a.querySelector(".share-prev");let d=null;const c=async()=>{l.innerHTML='<div class="muted">بيجهّز الصورة…</div>';try{d=await Ss(t,{mode:r}),d.className="share-canvas",l.innerHTML="",l.appendChild(d)}catch(p){console.error(p),l.innerHTML='<div class="empty-note">تعذر تجهيز الصورة على الجهاز ده.</div>'}};for(const p of a.querySelectorAll(".share-opt"))p.disabled||p.addEventListener("click",()=>{r=p.dataset.k;for(const m of a.querySelectorAll(".share-opt")){const f=m===p;m.classList.toggle("on",f),m.setAttribute("aria-pressed",String(f))}c()});a.querySelector(".share-do").addEventListener("click",async()=>{d&&await Cs(d,t)});const u=a.querySelector(".share-dl");fa()?u.remove():u.addEventListener("click",()=>{d&&ma(d,t)}),await c()}const Mn=30,oe=3;async function Ss(t,{mode:e="none"}={}){const{surah:n,ayah:s}=K(t),[a,i]=await Promise.all([Le(n,s),lt(n)]),l=(await ne(a.page,{})).pane,d=document.createElement("div");d.style.cssText="position:fixed;left:-20000px;top:0;background:transparent;pointer-events:none;",d.appendChild(l),document.body.appendChild(d),l.classList.remove("pending"),l.style.setProperty("--mfs",`${Mn}px`),l.style.width="auto",l.style.padding="0",await new Promise(L=>requestAnimationFrame(L));try{await document.fonts.ready}catch{}await new Promise(L=>setTimeout(L,200));const c=getComputedStyle(l),u=(l.style.getPropertyValue("--mfam")||"").replace(/'/g,"").trim()||"Amiri Quran",p=parseFloat(c.fontSize)||Mn,f=[...l.querySelectorAll(".mline")].filter(L=>L.querySelector(`[data-key="${t}"]`)),v=l.getBoundingClientRect(),k=f.map(L=>{const D=[...L.querySelectorAll(".mw, .mnum")].filter(B=>B.dataset.key===t),I=D.map(B=>B.getBoundingClientRect());return{words:D.map((B,H)=>({node:B,rect:I[H]})),left:Math.min(...I.map(B=>B.left))-v.left,right:Math.max(...I.map(B=>B.right))-v.left}}),j=Math.max(...k.map(L=>L.right-L.left)),_=k.length,R=46,T=1080,y=T-2*R,M=y/j,$=_*(p*M*2.05),P=96,A=86,x=document.createElement("canvas").getContext("2d");x.font='22px "Plex Arabic"';let b="",z=[],F=0;if(e==="tafsir")try{const L=await ia(n);b=L&&L[String(s)]||""}catch{b=""}if(e==="meanings")try{const L=await Ga(n),D=L&&L[`${n}:${s}`]||[],I=a.words||[],B=D.map((H,U)=>({word:I[U]||"",text:String(H||"").trim()})).filter(H=>H.text);z=B.slice(0,6).map(H=>({word:H.word,text:H.text.length>95?`${H.text.slice(0,93).trim()}…`:H.text})),F=Math.max(0,B.length-6)}catch{z=[]}const N=b?Ln(x,b,y):[];let W=0;const V=[];if(z.length)for(const L of z){const D=Ln(x,L.text,y-150).slice(0,2);V.push({word:L.word,lines:D}),W+=D.length*34+8}const Q=(b?56+N.length*38:0)+(z.length?54+W+(F?30:0):0),E=P+$+Q+A,q=document.createElement("canvas");q.width=T*oe,q.height=Math.round(E)*oe;const h=q.getContext("2d");h.scale(oe,oe),h.fillStyle=xs,h.fillRect(0,0,T,E),h.strokeStyle=It,h.lineWidth=3,h.strokeRect(18,18,T-36,E-36),h.lineWidth=1,h.strokeRect(26,26,T-52,E-52),h.fillStyle=Re,h.textAlign="center",h.textBaseline="middle",h.font=`${p*M}px "${u}"`,k.forEach((L,D)=>{const I=P+(D+.5)*($/_),B=(L.left+L.right)/2;for(const{node:H,rect:U}of L.words){const J=T/2+(U.left-v.left+U.width/2-B)*M;h.fillText(H.textContent,J,I)}}),h.textAlign="center";let w=P+$;if(z.length){h.font='600 20px "Plex Arabic"',h.fillStyle=It,h.fillText("معاني الكلمات",T/2,w+26),w+=44;for(const L of V){h.textAlign="right",h.font='600 20px "Plex Arabic"',h.fillStyle=It,h.fillText(L.word,T-R,w+18),h.textAlign="right",h.font='21px "Plex Arabic"',h.fillStyle=Re;for(const D of L.lines)h.fillText(D,T-R-130,w+18),w+=34;w+=8}F&&(h.textAlign="center",h.font='19px "Plex Arabic"',h.fillStyle=Sn,h.fillText(`و${g(F)} كلمة تانية ليها معنى في التطبيق`,T/2,w+18)),h.textAlign="center"}if(b){h.font='600 20px "Plex Arabic"',h.fillStyle=It,h.fillText("من المختصر في تفسير القرآن الكريم",T/2,w+26),w+=46,h.font='22px "Plex Arabic"',h.fillStyle=Re;for(const L of N)h.fillText(L,T/2,w+18),w+=38}return h.font='600 20px "Plex Arabic"',h.fillStyle=Sn,h.fillText(`سورة ${i.name_arabic} • الآية ${g(s)}`,T/2,E-46),h.font='600 18px "Plex Arabic"',h.fillStyle=It,h.fillText("غيث الرحمن",T/2,62),d.remove(),q}let bt=null,vt=null;function he(){bt&&(bt.remove(),bt=null)}async function Tn(t,{onChange:e}={}){he();const{surah:n,ayah:s}=K(t),[a,i]=await Promise.all([Le(n,s),lt(n)]),r=document.getElementById("sheet-root");bt=o('<div class="amenu-wrap"></div>');const l=o('<div class="sheet-overlay open" style="z-index:44"></div>'),d=o(`<div class="amenu" role="menu">
+     <div class="grab"></div>
+     <div class="amenu-ref">${C(i.name_arabic)} ${g(s)} • صفحة ${g(a.page)}</div>
+     <div class="amenu-list"></div>
+
+## data/meanings - published -> regenerated (pretty-printed for readability; the files in data/meanings/ are the single-line form)
+--- a/app/data/meanings/002.json
++++ b/app/data/meanings/002.json
+@@ -1,9 +1,5 @@
+ {
+  "2:1": [
+-  "",
+-  "",
+-  "",
+-  "",
+   "حروف هجائية لا معنى لها إذا جاءت مفردة هكذا \"أ، ب، ت، وهكذا\"، وتشير إلى أن القرآن مُركّب من هذه الحروف، وقد عجز العربُ الفصحاء عن الإتيان بمثل القرآن، فدل على صدق النبي صلى الله عليه وسلم وأن القرآن وحيٌ من الله لرسوله."
+  ],
+  "2:2": [
+@@ -3623,8 +3619,7 @@
+  "2:181": [
+   "من: اسم شرط جازم، يختص بذوات من يعقل.",
+   "حرفه وغيره.",
+-  "بعد: نقيض قبل. وهو: ظرف مبهم يفهم معناه بالإضافة لما بعده ويكون منصوبا أو مجرورا مع \"مِن\"، وقد يقطع عن الإضافة وهي مفهومة من الكلام فيكون مبنيا على الضم.",
+-  "يحتمل أن تكون موصولة أو مصدرية.",
++  "بعد: نقيض قبل. وهو: ظرف مبهم يفهم معناه بالإضافة لما بعده ويكون منصوبا أو مجرورا مع \"مِن\"، وقد يقطع عن الإضافة وهي مفهومة من الكلام فيكون مبنيا على الضم. يحتمل أن تكون موصولة أو مصدرية.",
+   "علمه.",
+   "إنما: أداة حصر.",
+   "عقوبته.",
+--- a/app/data/meanings/008.json
++++ b/app/data/meanings/008.json
+@@ -76,8 +76,7 @@
+   "يناقشونك ويخاصمونك.",
+   "حرف جر يفيد معنى الظرفية",
+   "الحق ‌لغة: نقيض الباطل، ويطلق على: الحظ، والنصيب، والثابت والموجود، والشيء الذي لا ينبغي إنكاره. ومعنى حق الأمر: وجب ووقع بلا شك. وفي الاصطلاح: يطلق على الواجب الثابت الذي يشمل حقوق الله تعالى، وحقوق العباد.",
+-  "بعد: نقيض قبل. وهو: ظرف مبهم يفهم معناه بالإضافة لما بعده ويكون منصوبا أو مجرورا مع \"مِن\"، وقد يقطع عن الإضافة وهي مفهومة من الكلام فيكون مبنيا على الضم.",
+-  "حرف مصدري يؤول مع ما بعده بمصدر.",
++  "بعد: نقيض قبل. وهو: ظرف مبهم يفهم معناه بالإضافة لما بعده ويكون منصوبا أو مجرورا مع \"مِن\"، وقد يقطع عن الإضافة وهي مفهومة من الكلام فيكون مبنيا على الضم. حرف مصدري يؤول مع ما بعده بمصدر.",
+   "ظهر واتضح.",
+   "تدل على التشبيه.",
+   "يساقون إلى الموت: المراد أنهم يكرهون القتال.",
+--- a/app/data/meanings/013.json
++++ b/app/data/meanings/013.json
+@@ -822,8 +822,7 @@
+   "إن: حرف شرط جازم.",
+   "اتبعت أهواءهم: اتبعت أهواء المشركين في عبادة غير الله.",
+   "ما تهواه أنفسهم وتميل إليه.",
+-  "بعد: نقيض قبل. وهو: ظرف مبهم يفهم معناه بالإضافة لما بعده ويكون منصوبا أو مجرورا مع \"مِن\"، وقد يقطع عن الإضافة وهي مفهومة من الكلام فيكون مبنيا على الضم.",
+-  "بعدما: بعد: ظرف مبهم، يفهم معناه بالإضافة لما بعده، وهو نقيض قبل، وما موصولة.",
++  "بعد: نقيض قبل. وهو: ظرف مبهم يفهم معناه بالإضافة لما بعده ويكون منصوبا أو مجرورا مع \"مِن\"، وقد يقطع عن الإضافة وهي مفهومة من الكلام فيكون مبنيا على الضم. بعدما: بعد: ظرف مبهم، يفهم معناه بالإضافة لما بعده، وهو نقيض قبل، وما موصولة.",
+   "أتاك وحصل لك.",
+   "حرف جر يفيد تبيين الجنس أو تبيين ما أبهم قبل \"من\" أو في سياقها.",
+   "العلم: الحق الذي جاءك من الله.",
+--- a/app/data/meanings/015.json
++++ b/app/data/meanings/015.json
+@@ -56,6 +56,7 @@
+  ],
+  "15:7": [
+   "حَرْف شأنُه شأن لولا، فيدخل على جملة إسْميَّة ففِعليَّة لرَبْط امْتناع الثَّانية بوجود الأولى. ويدخل على جملة فِعْليّة فيُفيد الحثّ والتَّحضيض.",
++  "",
+   "تجيؤنا.",
+   "الملائكة: خلق عظيم من خلق الله، خلقوا من نور، يتشكلون فيما يشاءون من الصور، لا يعصون الله ما أمرهم ويفعلون ما يؤمرون.",
+   "حرف شرط جازم.",
+--- a/app/data/meanings/037.json
++++ b/app/data/meanings/037.json
+@@ -895,8 +895,7 @@
+  "37:130": [
+   "لفظ تحية وتسليم.",
+   "حرف جر يفيد معنى الاستعلاء",
+-  "إلياسين: هو إلياس.",
+-  "إلياسين: هو إلياس و‏إلياس‏ كان قد ‏أرسل إلى أهل بعلبك غربي دمشق فدعاهم إلى عبادة الله وأن يتركوا عبادة صنم كانوا يسمونه بعلا فآذوه، وقال ابن عباس هو عم اليسع."
++  "إلياسين: هو إلياس. إلياسين: هو إلياس و‏إلياس‏ كان قد ‏أرسل إلى أهل بعلبك غربي دمشق فدعاهم إلى عبادة الله وأن يتركوا عبادة صنم كانوا يسمونه بعلا فآذوه، وقال ابن عباس هو عم اليسع."
+  ],
+  "37:131": [
+   "إن: حرف توكيد ونصب يفيد تأكيد مضمون الجملة.",
