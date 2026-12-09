@@ -1,0 +1,78 @@
+PATCH for app-credits (preview only). Base: preview:app-hifz2 for the bundle, published zip for data/credits.json.
+
+== 1) assets/index-Nab438908.js (minified, one line) ==
+single changed region in the bundle: chars 45555..45581 of 232107
+
+OLD: t ia(n);b=L&&L[String(s)]||""}catch{b=""}if(e==="meanings")try{const L=await Ga(n),D=L&&L[`${n}:${s}`]||[],I=a.words||[],B=D.map((H,U)=>({word:I[U]||"",text:String(H||"").trim()})).filter(H=>H.text);z=B.slice(0,6).map(H=>({wor
+
+NEW: t ia(n);b=L&&L[String(s)]||""}catch{b=""}if(e==="meanings")try{const L=await Ga(n),D=L&&L[`${n}:${s}`]||[],I=a.words||[];let __mo=0;if(D.length!==I.length){const __nz=D.filter(H=>String(H||"").trim()).length;if(__nz===I.length)while(__mo<D.length&&!String(D[__mo]||"").trim())__mo++}const B=D.map((H,U)=>({word:I[U-__mo]||"",text:String(H||"").trim()})).filter(H=>H.text);z=B.slice(0,6).map(H=>({wor
+
+== 2) data/credits.json (unified diff vs the published copy) ==
+--- /tmp/pub0/data/credits.json	2026-12-07 20:47:56.000000000 +0200
++++ /tmp/stage2/app-credits/data/credits.json	2026-12-09 04:51:58.026044708 +0200
+@@ -43,6 +43,28 @@
+    "license": "licenses/CC-BY-4.0-mukhtasar.txt"
+   },
+   {
++   "title": "معاني الكلمات",
++   "lines": [
++    "معاني كلمات الآيات (١١٤ سورة، آية بآية) من مركز تفسير للدراسات القرآنية، منشورة للمطورين في قاعدة بياناتهم برخصة CC BY 4.0.",
++    "النصوص بتتعرض زي ما هي من غير تعديل في حروفها، واللي اتعمل هو تحويلها لملف لكل سورة عشان تشتغل أوفلاين."
++   ],
++   "links": [
++    {
++     "label": "مركز تفسير للدراسات القرآنية",
++     "href": "https://tafsir.net"
++    },
++    {
++     "label": "قاعدة البيانات على Hugging Face",
++     "href": "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data"
++    },
++    {
++     "label": "رخصة CC BY 4.0",
++     "href": "https://creativecommons.org/licenses/by/4.0/"
++    }
++   ],
++   "license": "licenses/CC-BY-4.0-meanings.txt"
++  },
++  {
+    "title": "خطوط صفحات المصحف",
+    "lines": [
+     "عرض صفحة المصحف بشكل مصحف المدينة بيستخدم خطوط QCF الخاصة بمجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)، وبتتوفّر للمطورين عن طريق Quran Foundation.",
+@@ -539,4 +561,4 @@
+    ]
+   }
+  ]
+-}
+\ No newline at end of file
++}
+
+== 3) licenses/CC-BY-4.0-meanings.txt (new file, full text) ==
+معاني كلمات القرآن — آية بآية — ١١٤ سورة
+
+المصدر: مركز تفسير للدراسات القرآنية — https://tafsir.net
+الرخصة: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+النصوص منقولة كما هي من قاعدة بيانات مركز تفسير اللي بتنشرها للمطورين،
+ومن غير أي تعديل في حروفها. اللي اتعمل هو تحويلها لملف JSON لكل سورة
+عشان التطبيق يحمّلها أوفلاين.
+
+قاعدة البيانات الأصلية:
+https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data
+المراجعة اللي اتقارن بيها: dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e
+كود المشروع وملف رخصة البيانات:
+https://github.com/tafsircenter/tafsir-mcp
+
+---
+
+Word meanings of the Qur'an — verse by verse — 114 surahs
+
+Source: Tafsir Center for Quranic Studies (https://tafsir.net)
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+The texts are reproduced verbatim from the Tafsir Center database, which the
+Center publishes for developers. No changes were made to the wording; the
+files were only converted to one JSON file per surah so the app can load them
+offline.
