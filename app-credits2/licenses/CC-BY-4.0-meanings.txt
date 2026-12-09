@@ -1,0 +1,28 @@
+معاني كلمات القرآن — آية بآية — ١١٤ سورة
+
+المصدر: مركز تفسير للدراسات القرآنية — https://tafsir.net
+الرخصة: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+النصوص منقولة كما هي من قاعدة بيانات مركز تفسير اللي بتنشرها للمطورين،
+ومن غير أي تعديل في حروفها. اللي اتعمل هو تحويلها لملف JSON لكل سورة
+عشان التطبيق يحمّلها أوفلاين.
+
+قاعدة البيانات الأصلية:
+https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data
+المراجعة اللي اتقارن بيها: dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e
+كود المشروع وملف رخصة البيانات:
+https://github.com/tafsircenter/tafsir-mcp
+
+---
+
+Word meanings of the Qur'an — verse by verse — 114 surahs
+
+Source: Tafsir Center for Quranic Studies (https://tafsir.net)
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+The texts are reproduced verbatim from the Tafsir Center database, which the
+Center publishes for developers. No changes were made to the wording; the
+files were only converted to one JSON file per surah so the app can load them
+offline.

@@ -1,0 +1,42 @@
+PATCH for app-credits2 (preview only).
+Base for the bundle: app-credits/assets/index-Nab438908.js (previous commit).
+data/credits.json and licenses/CC-BY-4.0-meanings.txt are unchanged from app-credits (included so this folder is self-contained).
+draft-qiraat-credits.json is the newer working copy of data/credits.json (the one with the qiraat section) with the same meanings section added.
+
+== 1) assets/index-Nab438908.js: one changed region, chars 44143..45754 of 232280 ==
+OLD: ...stener("click",()=>{d&&ma(d,t)}),await c()}const Mn=30,oe=3;async function Ss(t,{mode:e="none"}={}){const{surah:n,ayah:s}=K(t),[a,i]=await Promise.all([Le(n,s),lt(n)]),l=(await ne(a.page,{})).pane,d=document.createElement("div");d.style.cssText="position:fixed;left:-20000px;top:0;background:transparent;pointer-events:none;",d.appendChild(l),document.body.appendChild(d),l.classList.remove("pending"),l.style.setProperty("--mfs",`${Mn}px`),l.style.width="auto",l.style.padding="0",await new Promise(L=>requestAnimationFrame(L));try{await document.fonts.ready}catch{}await new Promise(L=>setTimeout(L,200));const c=getComputedStyle(l),u=(l.style.getPropertyValue("--mfam")||"").replace(/'/g,"").trim()||"Amiri Quran",p=parseFloat(c.fontSize)||Mn,f=[...l.querySelectorAll(".mline")].filter(L=>L.querySelector(`[data-key="${t}"]`)),v=l.getBoundingClientRect(),k=f.map(L=>{const D=[...L.querySelectorAll(".mw, .mnum")].filter(B=>B.dataset.key===t),I=D.map(B=>B.getBoundingClientRect());return{words:D.map((B,H)=>({node:B,rect:I[H]})),left:Math.min(...I.map(B=>B.left))-v.left,right:Math.max(...I.map(B=>B.right))-v.left}}),j=Math.max(...k.map(L=>L.right-L.left)),_=k.length,R=46,T=1080,y=T-2*R,M=y/j,$=_*(p*M*2.05),P=96,A=86,x=document.createElement("canvas").getContext("2d");x.font='22px "Plex Arabic"';let b="",z=[],F=0;if(e==="tafsir")try{const L=await ia(n);b=L&&L[String(s)]||""}catch{b=""}if(e==="meanings")try{const L=await Ga(n),D=L&&L[`${n}:${s}`]||[],I=a.words||[];let __mo=0;if(D.length!==I.length){const __nz=D.filter(H=>String(H||"").trim()).length;if(__nz===I.length)while(__mo<D.length&&!String(D[__mo]||"").trim())__mo++}const B=D.map((H,U)=>({word:I[U-__mo]||"",text:String(H||"").trim()})).filter(H=>H.text);z=B.sli...
+
+NEW: ...stener("click",()=>{d&&ma(d,t)}),await c()}const Mn=30,oe=3;/* معاني الكلمات بتيجي بترتيب كلمات الناشر. في ٦ آيات الترتيب مش واحد، وده جدولها: كل عنصر = فهارس المعاني اللي تخص كلمة من كلماتنا بالترتيب، و"+" بتضم أكتر من معنى لكلمة واحدة، والعنصر الفاضي معناه مفيش معنى للكلمة دي. 2:1: الناشر بيرقّم «الم» رقم ٥ لأن البسملة محسوبة قبله، فالمعنى في الخانة ٤. 2:181 و8:6 و13:37: الناشر بيقسم «بعد ما» كلمتين (بعد، ما). 15:7: الناشر عنده «لوما» كلمة واحدة، فالمعنى بيروح على «لو» و«ما» سايبها من غير معنى. 37:130: الناشر بيقسم «إل ياسين» كلمتين، والمعنيين بيتجمعوا على كلمتنا الواحدة. */ const __maMap={"2:1":"4","2:181":"0,1,2+3,4,5,6,7,8,9,10,11,12,13","8:6":"0,1,2,3+4,5,6,7,8,9,10,11","13:37":"0,1,2,3,4,5,6,7+8,9,10,11,12,13,14,15,16,17,18,19","15:7":"0,,1,2,3,4,5,6","37:130":"0,1,2+3"}; async function Ss(t,{mode:e="none"}={}){const{surah:n,ayah:s}=K(t),[a,i]=await Promise.all([Le(n,s),lt(n)]),l=(await ne(a.page,{})).pane,d=document.createElement("div");d.style.cssText="position:fixed;left:-20000px;top:0;background:transparent;pointer-events:none;",d.appendChild(l),document.body.appendChild(d),l.classList.remove("pending"),l.style.setProperty("--mfs",`${Mn}px`),l.style.width="auto",l.style.padding="0",await new Promise(L=>requestAnimationFrame(L));try{await document.fonts.ready}catch{}await new Promise(L=>setTimeout(L,200));const c=getComputedStyle(l),u=(l.style.getPropertyValue("--mfam")||"").replace(/'/g,"").trim()||"Amiri Quran",p=parseFloat(c.fontSize)||Mn,f=[...l.querySelectorAll(".mline")].filter(L=>L.querySelector(`[data-key="${t}"]`)),v=l.getBoundingClientRect(),k=f.map(L=>{const D=[...L.querySelectorAll(".mw, .mnum")].filter(B=>B.dataset.key===t),I=D.map(B=>B.getBoundingClientRect());return{words:D.map((B,H)=>({node:B,rect:I[H]})),left:Math.min(...I.map(B=>B.left))-v.left,right:Math.max(...I.map(B=>B.right))-v.left}}),j=Math.max(...k.map(L=>L.right-L.left)),_=k.length,R=46,T=1080,y=T-2*R,M=y/j,$=_*(p*M*2.05),P=96,A=86,x=document.createElement("canvas").getContext("2d");x.font='22px "Plex Arabic"';let b="",z=[],F=0;if(e==="tafsir")try{const L=await ia(n);b=L&&L[String(s)]||""}catch{b=""}if(e==="meanings")try{const L=await Ga(n),D=L&&L[`${n}:${s}`]||[],I=a.words||[],__sp=__maMap[n+":"+s];let B;if(__sp){B=[];__sp.split(",").forEach((gp,U)=>{const tx=(gp?gp.split("+"):[]).map(x=>String(D[+x]||"").trim()).filter(Boolean).join(" ");tx&&B.push({word:I[U]||"",text:tx})})}else B=D.map((H,U)=>({word:I[U]||"",text:String(H||"").trim()})).filter(H=>H.text);z=B.sli...
+
+== 2) draft-qiraat-credits.json diff vs the working copy before the change ==
+--- /tmp/credits-draft-backup.json	2026-12-09 04:55:11.983226890 +0200
++++ /tmp/stage3/app-credits2/draft-qiraat-credits.json	2026-12-09 04:59:23.532247636 +0200
+@@ -56,6 +56,28 @@
+    "license": "licenses/CC-BY-4.0-mukhtasar.txt"
+   },
+   {
++   "title": "معاني الكلمات",
++   "lines": [
++    "معاني كلمات الآيات (١١٤ سورة، آية بآية) من مركز تفسير للدراسات القرآنية، منشورة للمطورين في قاعدة بياناتهم برخصة CC BY 4.0.",
++    "النصوص بتتعرض زي ما هي من غير تعديل في حروفها، واللي اتعمل هو تحويلها لملف لكل سورة عشان تشتغل أوفلاين."
++   ],
++   "links": [
++    {
++     "label": "مركز تفسير للدراسات القرآنية",
++     "href": "https://tafsir.net"
++    },
++    {
++     "label": "قاعدة البيانات على Hugging Face",
++     "href": "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data"
++    },
++    {
++     "label": "رخصة CC BY 4.0",
++     "href": "https://creativecommons.org/licenses/by/4.0/"
++    }
++   ],
++   "license": "licenses/CC-BY-4.0-meanings.txt"
++  },
++  {
+    "title": "خطوط صفحات المصحف",
+    "lines": [
+     "عرض صفحة المصحف بشكل مصحف المدينة بيستخدم خطوط QCF الخاصة بمجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)، وبتتوفّر للمطورين عن طريق Quran Foundation.",
