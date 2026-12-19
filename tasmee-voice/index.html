@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>غيث الرحمن — التسميع بالصوت (معاينة)</title>
+<style>
+:root{--bg:#f7f2e8;--bg-soft:#fbf8f1;--card:#fff;--ink:#26221a;--ink-soft:#5c5544;--ink-faint:#8a8271;
+--accent:#1f6f54;--accent-soft:rgba(31,111,84,.12);--gold:#b9893b;--gold-soft:rgba(185,137,59,.22);
+--line:rgba(0,0,0,.09);--danger:#b03030;--shadow:0 2px 12px rgba(40,30,10,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,'Plex Arabic',sans-serif;background:var(--bg);color:var(--ink);padding:14px 16px 120px;min-height:100dvh}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+header .t{font-size:16px;font-weight:600}
+header .s{font-size:11.5px;color:var(--ink-faint)}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:12px}
+.h{font-size:12px;color:var(--ink-faint);margin-bottom:8px}
+.ayah{font-family:'Amiri Quran',serif;font-size:24px;line-height:2.1;text-align:right;margin-bottom:14px}
+.ayah.cur{background:var(--gold-soft);border-radius:12px;padding:6px 8px}
+.w{display:inline-block;padding:0 2px;border-radius:6px}
+.w.done{background:var(--accent-soft)}
+.w.now{background:var(--gold-soft);box-shadow:inset 0 -2px 0 var(--gold)}
+.mnum{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:50%;
+border:1.3px solid var(--gold);color:var(--gold);font-family:system-ui;font-size:12.5px;margin:0 4px;vertical-align:middle}
+.bar{position:fixed;left:10px;right:10px;bottom:12px;max-width:640px;margin:0 auto;background:var(--bg-soft);
+border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.row{display:flex;gap:8px}
+button{font-family:inherit}
+.b1{flex:1;min-height:44px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-size:14px;font-weight:600}
+.b1.on{background:var(--danger)}
+.b2{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink-soft);font-size:13px;padding:0 16px}
+.st{font-size:12px;color:var(--ink-faint);margin-top:8px;line-height:1.7}
+.chip{display:inline-block;font-size:11.5px;padding:3px 10px;border-radius:12px;background:var(--accent-soft);color:var(--accent);margin-inline-start:6px}
+</style>
+</head>
+<body>
+<header><div><div class="t">التسميع بالصوت</div><div class="s">سورة الفاتحة • معاينة</div></div><div class="chip" id="hint">الميك على الجهاز</div></header>
+<div class="card"><div class="h">اقرأ الآية اللي مضوّية، والكلمات هتتلّون وإنت بتقرأ</div><div id="ayat"></div></div>
+<div class="bar">
+  <div class="row"><button class="b1" id="go">ابدأ التسميع بالصوت</button><button class="b2" id="fin">خلّصت</button></div>
+  <div class="st" id="st">دوس «ابدأ» واقرأ. الصوت غير الواضح بيتحسب «أعد» مش غلط.</div>
+</div>
+<script>
+var AYAT = [{"n": 1, "words": ["بِسْمِ", "ٱللَّهِ", "ٱلرَّحْمَٰنِ", "ٱلرَّحِيمِ"]}, {"n": 2, "words": ["ٱلْحَمْدُ", "لِلَّهِ", "رَبِّ", "ٱلْعَٰلَمِينَ"]}, {"n": 3, "words": ["ٱلرَّحْمَٰنِ", "ٱلرَّحِيمِ"]}, {"n": 4, "words": ["مَٰلِكِ", "يَوْمِ", "ٱلدِّينِ"]}, {"n": 5, "words": ["إِيَّاكَ", "نَعْبُدُ", "وَإِيَّاكَ", "نَسْتَعِينُ"]}, {"n": 6, "words": ["ٱهْدِنَا", "ٱلصِّرَٰطَ", "ٱلْمُسْتَقِيمَ"]}, {"n": 7, "words": ["صِرَٰطَ", "ٱلَّذِينَ", "أَنْعَمْتَ", "عَلَيْهِمْ", "غَيْرِ", "ٱلْمَغْضُوبِ", "عَلَيْهِمْ", "وَلَا", "ٱلضَّآلِّينَ"]}];
+var cur = 0, words = [], done = 0, running = false, ctx = null, an = null, stream = null, raf = 0;
+var spoken = 0, clearMs = 0, loudMs = 0, pauses = 0, inPause = false, pauseStart = 0, lastT = 0, expected = 0;
+var SPEECH = 0.012, CLEAR = 0.035, PAUSE = 1200, CUT = 3800;
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+function render(){
+  var host = document.getElementById('ayat'); host.innerHTML = '';
+  AYAT.forEach(function(a, i){
+    var d = document.createElement('div');
+    d.className = 'ayah' + (i === cur ? ' cur' : '');
+    a.words.forEach(function(w, j){
+      var s = document.createElement('span'); s.className = 'w'; s.textContent = w;
+      s.dataset.i = i; s.dataset.j = j; d.appendChild(s); d.appendChild(document.createTextNode(' '));
+    });
+    var n = document.createElement('span'); n.className = 'mnum'; n.textContent = ar(a.n); d.appendChild(n);
+    host.appendChild(d);
+  });
+  words = [].slice.call(document.querySelectorAll('.w[data-i="' + cur + '"]'));
+  done = 0; spoken = 0; clearMs = 0; loudMs = 0; pauses = 0; inPause = false;
+  expected = Math.max(words.length * 430, words.join('').length * 60);
+  paint();
+}
+function paint(){
+  words.forEach(function(w, i){
+    w.classList.toggle('done', i < done);
+    w.classList.toggle('now', i === done);
+  });
+}
+function status(t){ document.getElementById('st').textContent = t; }
+function loop(){
+  if (!running) return; raf = requestAnimationFrame(loop);
+  var now = performance.now(), dt = Math.min(120, now - lastT); lastT = now;
+  var buf = new Uint8Array(an.fftSize); an.getByteTimeDomainData(buf);
+  var sum = 0; for (var i = 0; i < buf.length; i++){ var v = (buf[i] - 128) / 128; sum += v * v; }
+  var rms = Math.sqrt(sum / buf.length);
+  if (rms >= SPEECH){ spoken += dt; loudMs += dt; if (inPause) inPause = false; }
+  if (rms >= CLEAR) clearMs += dt;
+  if (rms < SPEECH){
+    if (!inPause){ inPause = true; pauseStart = now; }
+    else if (now - pauseStart > CUT && done < words.length && done > 0){ stop(); verdict('cut'); return; }
+  } else if (inPause && now - pauseStart > PAUSE && done > 0){ pauses++; }
+  var target = Math.min(words.length, Math.floor((spoken / expected) * words.length));
+  if (target > done){ done = target; paint(); }
+  status('بيسمع… ' + ar(Math.min(done, words.length)) + ' من ' + ar(words.length) + ' كلمة' + (pauses ? ' • وقفات ' + ar(pauses) : ''));
+}
+function verdict(kind){
+  var n = words.length, msg;
+  if (kind === 'cut') msg = 'وقفت فترة طويلة — أعد الآية من الأول';
+  else {
+    var r = n ? done / n : 0;
+    if (clearMs < 400 || loudMs < 500) msg = 'الصوت مش واضح — قرّب الميك وأعد الآية';
+    else if (r >= 0.95) msg = 'تمام — قرأت ' + ar(n) + ' كلمة' + (pauses ? ' • وقفات ' + ar(pauses) : '');
+    else if (r >= 0.6) msg = 'ناقص تقريبًا ' + ar(n - done) + ' كلمة — راجع الآية';
+    else msg = 'الآية مش مكتملة — أعد';
+  }
+  status(msg);
+}
+function start(){
+  if (running) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ status('المتصفح مش بيدعم الميك'); return; }
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(s){
+    stream = s; var AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); an = ctx.createAnalyser(); an.fftSize = 1024;
+    ctx.createMediaStreamSource(s).connect(an); running = true; lastT = performance.now();
+    document.getElementById('go').textContent = 'وقّف التسميع'; document.getElementById('go').classList.add('on');
+    render(); status('اتفضل اقرأ…'); loop();
+  }).catch(function(){ status('محتاج إذن الميك عشان أسمعك'); });
+}
+function stop(){
+  running = false; if (raf) cancelAnimationFrame(raf); raf = 0;
+  if (stream){ stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); stream = null; }
+  if (ctx){ try{ ctx.close(); }catch(e){} ctx = null; an = null; }
+  document.getElementById('go').textContent = 'ابدأ التسميع بالصوت'; document.getElementById('go').classList.remove('on');
+}
+document.getElementById('go').addEventListener('click', function(){ if (running){ stop(); verdict('done'); } else start(); });
+document.getElementById('fin').addEventListener('click', function(){ if (!running){ status('دوس «ابدأ» الأول'); return; } stop(); verdict('done'); });
+document.querySelectorAll('.ayah').forEach(function(el, i){ el.addEventListener('click', function(){ if (running) return; cur = i; render(); status('الآية ' + ar(AYAT[i].n) + ' — دوس ابدأ'); }); });
+render(); status('دوس «ابدأ» واقرأ. الصوت غير الواضح بيتحسب «أعد» مش غلط.');
+</script>
+</body></html>
