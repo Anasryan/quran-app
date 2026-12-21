@@ -1,0 +1,18 @@
+/* طبقة الإضاءة: تعتيم حوالين العنصر + إطار مضيء على العنصر نفسه، بدون أي حركة للعنصر */
+#gh-spot{position:fixed;inset:0;z-index:9600;pointer-events:none;opacity:0;transition:opacity .18s ease}
+#gh-spot.in{opacity:1}
+#gh-spot .gs-dim{position:fixed;background:rgba(12,18,15,.62);pointer-events:auto}
+#gh-spot .gs-ring{position:fixed;border:2px solid var(--gold,#b9893b);pointer-events:none;
+  box-shadow:0 0 0 1px rgba(255,255,255,.55) inset,0 0 18px 3px rgba(185,137,59,.55)}
+#gh-spot .gs-card{position:fixed;background:var(--bg-soft,#fbf8f1);color:var(--ink,#26221a);border-radius:14px;
+  padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.28);pointer-events:auto;font-family:system-ui,'IBM Plex Sans Arabic',sans-serif;
+  border:1px solid var(--line,rgba(0,0,0,.09))}
+#gh-spot .gs-n{font-size:11px;color:var(--ink-faint,#8a8271);margin-bottom:4px}
+#gh-spot .gs-t{margin:0 0 10px;font-size:13.5px;line-height:1.7}
+#gh-spot .gs-acts{display:flex;align-items:center;gap:8px}
+#gh-spot .gs-ok{min-height:34px;padding:6px 18px;border-radius:999px;border:0;background:var(--accent,#134d34);color:#fff;font-size:13px;font-weight:600}
+#gh-spot .gs-back,#gh-spot .gs-skip{min-height:34px;padding:6px 12px;border-radius:999px;border:1px solid var(--line,rgba(0,0,0,.12));
+  background:transparent;color:var(--ink-soft,#5c5544);font-size:12.5px}
+#gh-spot .gs-skip{margin-inline-start:auto;color:var(--ink-faint,#8a8271)}
+#gh-spot .gs-ok:active,#gh-spot .gs-back:active,#gh-spot .gs-skip:active{transform:scale(.97)}
+@media (prefers-reduced-motion: reduce){#gh-spot{transition:none}}

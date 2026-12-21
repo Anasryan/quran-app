@@ -1,0 +1,134 @@
+/* مساحة لمس أسهم الحافة: شريط صغير في نص الشاشة بدل طول الصفحة كله */
+.edge-zone{top:50% !important;bottom:auto !important;height:120px !important;transform:translateY(-50%)}
+.edge-zone.edge-left{border-radius:0 12px 12px 0}
+.edge-zone.edge-right{border-radius:12px 0 0 12px}
+
+/* السكرولر: الرقم يبان بوضوح أثناء السحب */
+.scrub[data-gh-scrub]{touch-action:none}
+.scrub[data-gh-scrub].on .sc-num{font-size:15px;font-weight:800;letter-spacing:.4px}
+.scrub[data-gh-scrub].on{padding:9px 18px}
+
+/* لوحة «مشاركة الآية كصورة»: كانت الطبقة المعتمة (z-index:46) فوق اللوحة (z-index تلقائي)
+   فالنص يبان مطفي، وأي لمس يقع على الطبقة فيقفل اللوحة. رفعنا اللوحة فوق الطبقة. */
+.share-wrap .share-panel{position:relative;z-index:49}
+/* ونفس الضمان لأي شيت عام: الشيت فوق طبقة التعطيل */
+.sheet{z-index:41}
+.sheet-overlay{z-index:40}
+
+/* مدخل «مقصد السورة»: نبضتين هاديتين وبعدها يفضل ثابت */
+.surah-head .sh-hint.pulse{animation:gh-hint-pulse 2.2s ease-in-out 2}
+@keyframes gh-hint-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(185,137,59,0);opacity:.85}
+  50%{box-shadow:0 0 0 5px rgba(185,137,59,.16),0 0 12px 3px rgba(185,137,59,.30);opacity:1}
+}
+@media (prefers-reduced-motion: reduce){.surah-head .sh-hint.pulse{animation:none;box-shadow:0 0 0 3px rgba(185,137,59,.14)}}
+
+/* بدون بلور: خلفية لون صريح للهيدر والشريط السفلي في كل الشاشات */
+.appbar,.bottomnav{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:var(--bg) !important}
+.bottomnav{background:var(--bg-soft) !important}
+body.tafsir-mode .appbar{background:var(--bg) !important}
+/* البارات تختفي أثناء التقليب وترجع بأول لمسة (نفس سلوك شاشة المصحف) */
+body.bars-hidden .appbar,body.bars-hidden .bottomnav{transform:translateY(-102%);opacity:0;pointer-events:none}
+body.bars-hidden .bottomnav{transform:translateY(102%)}
+body.bars-return .appbar{transform:none;opacity:1;pointer-events:auto;transition:transform .18s ease,opacity .18s ease}
+body.bars-return .bottomnav{transform:none;opacity:1;pointer-events:auto;transition:transform .18s ease,opacity .18s ease}
+
+/* مجموعات الإعدادات */
+.gh-set-h{margin:18px 2px 8px;font-size:13px;font-weight:800;letter-spacing:.2px;color:var(--accent,#2f6b52);display:flex;align-items:center;gap:8px}
+.gh-set-h::after{content:"";flex:1;height:1px;background:var(--line,rgba(0,0,0,.12))}
+#view > .gh-set-h:first-child{margin-top:6px}
+.gh-data-card .setting-row{width:100%;background:transparent;border:0;border-top:1px solid var(--line,rgba(0,0,0,.08));border-radius:0}
+
+/* فقاعة النصيحة: طبقة فوق المحتوى، بتختفي لوحدها، ومابتزقّش الصفحة */
+.tip{transition:opacity .25s ease,transform .25s ease;max-width:min(88vw,300px);pointer-events:none !important}
+.tip.gh-tip-out{opacity:0 !important;transform:translateY(4px);pointer-events:none}
+/* شاشة التسميع: مساحة تحت المحتوى عشان قايمة الجلسات ماتقعدش ورا شريط الأزرار */
+#view.gh-has-dock{padding-bottom:calc(370px + env(safe-area-inset-bottom,0px))}
+/* الزرار المعطّل يبان معطّل بدل ما يبان زرار شغال وميت */
+.chip:disabled,.chip[disabled]{opacity:.45;filter:grayscale(.3);cursor:default}
+
+/* دائرة تدبر السورة تبان أكتر: أكبر، بلون الذهب الكامل، وهالة خفيفة دائمة */
+.surah-head .sh-hint{width:13px !important;height:13px !important;min-width:13px !important;min-height:13px !important;max-width:13px !important;max-height:13px !important;
+  background:var(--gold,#b9893b) !important;
+  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gold,#b9893b) 50%,transparent),0 0 9px 2px color-mix(in srgb,var(--gold,#b9893b) 34%,transparent) !important}
+.surah-head .sh-hint::after{inset:-110% !important;background:radial-gradient(circle,color-mix(in srgb,var(--gold,#b9893b) 22%,transparent) 0%,transparent 70%) !important}
+.surah-head .sh-hint.pulse{animation:gh-hint-pulse 2.4s ease-in-out 3}
+
+/* شريط نوع الغلط فوق الكلمة في التسميع */
+.gh-tt{position:fixed;z-index:75;display:flex;align-items:center;gap:4px;padding:5px 6px;border-radius:12px;
+  background:var(--card,#1a2422);border:1px solid var(--line,rgba(255,255,255,.12));box-shadow:0 6px 20px rgba(0,0,0,.35);
+  font-family:inherit}
+.gh-tt-b{border:0;background:transparent;color:var(--ink,#e8e2d4);font-family:inherit;font-size:12px;padding:5px 8px;border-radius:8px;cursor:pointer}
+.gh-tt-b.on{background:var(--accent-soft,rgba(212,175,106,.18));color:var(--accent,#d4af6a)}
+.gh-tt-tashkeel{border-bottom:2px solid #d4af6a}
+.gh-tt-tajweed{border-bottom:2px solid #6aa8d4}
+.gh-tt-word{border-bottom:2px solid #e08080}
+.gh-tt-x{border:0;background:transparent;color:var(--ink-faint,#7d7768);font-size:15px;padding:2px 6px;cursor:pointer}
+/* علامة نوع الغلط على الكلمة نفسها */
+.mw.gh-t-tashkeel{box-shadow:inset 0 -2px 0 0 #d4af6a}
+.mw.gh-t-tajweed{box-shadow:inset 0 -2px 0 0 #6aa8d4}
+.mw.gh-t-word{box-shadow:inset 0 -2px 0 0 #e08080}
+
+/* كشف الآية كاملة عند الدوس على رقمها في التسميع */
+.gh-peek{position:fixed;left:10px;right:10px;bottom:calc(300px + env(safe-area-inset-bottom,0px));z-index:60;max-width:620px;margin:0 auto;
+  background:var(--card,#1a2422);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:16px;padding:12px 14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.gh-peek-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.gh-peek-n{font-size:12px;color:var(--gold,#d4af6a)}
+.gh-peek-x{border:0;background:transparent;color:var(--ink-faint,#7d7768);font-size:18px;line-height:1;padding:0 4px;cursor:pointer}
+.gh-peek-t{font-family:"Amiri Quran","Noto Naskh Arabic",serif;font-size:20px;line-height:2;color:var(--ink,#e8e2d4)}
+/* عدّاد الإطارات المخفي */
+.gh-perf{position:fixed;top:6px;left:6px;z-index:99;display:flex;flex-direction:column;gap:1px;
+  background:rgba(0,0,0,.72);color:#7CFC9B;font-family:ui-monospace,monospace;font-size:10.5px;padding:5px 7px;border-radius:8px;line-height:1.35}
+.gh-perf b{font-size:12px;color:#fff}
+
+/* الشيت على الشاشات القصيرة: الأزرار صف بيتسكرول والتابات تلتف، عشان نص الكارت مايتعصرش */
+@media (max-height:700px){
+  .sheet .chips{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto;gap:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .sheet .chips > *{flex:0 0 auto !important;white-space:nowrap;font-size:12.5px !important;padding:8px 10px !important}
+  .sheet .tabs{flex-wrap:wrap;overflow:visible;row-gap:4px}
+  .sheet:has(.tabs) .sheet-body{min-height:45%}
+  .sheet .ayah-quote{max-height:72px}
+}
+
+/* سكرولر المصحف مايبانش خارج المصحف */
+body:not(.gh-mpage) .scrub{display:none !important}
+
+/* زرار إغلاق كارت مقصد السورة */
+.mp-maqsad .gh-mq-x{position:absolute;top:4px;left:4px;z-index:3;width:26px;height:26px;border-radius:50%;
+  background:var(--bg);border:1px solid var(--line);color:var(--ink-soft);font-size:13px;line-height:1;
+  display:grid;place-items:center;padding:0}
+.mp-maqsad .gh-mq-x:active{background:var(--accent-soft)}
+
+/* تحكّم إظهار آيات التسميع */
+.tasmee-dock .gh-tas-vis{display:flex;gap:6px;justify-content:center;margin:6px 0 2px}
+.tasmee-dock .gh-tas-vis .chip{font-size:11.5px;padding:5px 10px;min-height:28px}
+
+/* إبراز علامة مقصد السورة وقت التلميح (بدون أي حركة) */
+.surah-head .sh-hint.gh-ring{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 55%,transparent),0 0 14px 3px color-mix(in srgb,var(--gold) 50%,transparent)}
+.surah-head .sh-hint.gh-ring::after{content:'';position:absolute;inset:-7px;border-radius:50%;
+  border:2px solid var(--gold);box-shadow:0 0 12px 2px color-mix(in srgb,var(--gold) 55%,transparent);pointer-events:none}
+.mw.gh-t-pron{box-shadow:inset 0 -2px 0 0 #7aa2c8}
+.mw.gh-t-forgot{box-shadow:inset 0 -2px 0 0 #b03030}
+
+/* مراجعة الأخطاء قبل التسميع */
+.gh-mr-ov{position:fixed;inset:0;z-index:9300;background:rgba(12,18,15,.55);display:flex;align-items:flex-end}
+.gh-mr-sheet{width:100%;max-height:82vh;display:flex;flex-direction:column;background:var(--bg-soft,#fbf8f1);
+  color:var(--ink,#26221a);border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+  box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+.gh-mr-h{font-size:15px;font-weight:700;margin-bottom:4px}
+.gh-mr-sub{font-size:12px;color:var(--ink-faint,#8a8271);margin-bottom:10px}
+.gh-mr-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gh-mr-row{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:10px 8px;
+  border-bottom:1px dashed var(--line,rgba(0,0,0,.1));background:none;border-left:0;border-right:0;border-top:0}
+.gh-mr-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.gh-mr-t b{font-size:13.5px;font-weight:600}
+.gh-mr-t i{font-style:normal;font-size:11.5px;color:var(--ink-faint,#8a8271);margin-top:2px}
+.gh-mr-go{color:var(--ink-faint,#8a8271);font-size:18px}
+.gh-mr-start{margin-top:10px}
+
+/* لوحة التسميع المطوية */
+.tasmee-dock .gh-dock-bar{display:none;width:100%;text-align:right;padding:9px 12px;border-radius:12px;
+  background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:600;border:0}
+.tasmee-dock.gh-dock-min .gh-dock-bar{display:block}
+.tasmee-dock.gh-dock-min > *:not(.gh-dock-bar){display:none !important}

@@ -1,0 +1,50 @@
+/* طبقة الإضافات: ستايل مستقل، ما بيلمسش ستايل التطبيق */
+#gh-additions{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+#gh-additions .gh-wrap{width:100%;max-height:100%;overflow:auto;background:var(--bg,#fbf8f1);border-radius:18px 18px 0 0;padding:14px 14px 22px;font-family:system-ui,'IBM Plex Sans Arabic',sans-serif;color:var(--ink,#1d1d1d)}
+#gh-additions .gh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#gh-additions .gh-head b{font-size:16px}
+#gh-additions .gh-x{border:0;background:transparent;font-size:22px;line-height:1;color:#666;cursor:pointer}
+#gh-additions .gh-tabs{display:flex;gap:6px;overflow:auto;margin-bottom:12px}
+#gh-additions .gh-tabs button{flex:0 0 auto;border:1px solid var(--line,rgba(0,0,0,.09));background:var(--card,#fff);color:var(--ink-soft,#7a6a44);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer}
+#gh-additions .gh-tabs button.on{background:var(--accent,#2f6b52);border-color:var(--accent,#2f6b52);color:var(--bg,#fff)}
+#gh-additions .gh-card{background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.09));border-radius:14px;padding:12px;margin-bottom:10px}
+#gh-additions .gh-h{font-weight:700;font-size:13px;margin-bottom:6px}
+#gh-additions .gh-tx{font-size:14px;line-height:1.7;margin-bottom:6px}
+#gh-additions .gh-nt{font-size:12px;color:#7a6a44;margin-bottom:6px}
+#gh-additions .gh-mt{display:flex;gap:8px;align-items:center;font-size:11px;color:#8a7d63;margin-bottom:10px}
+#gh-additions .gh-chip{background:#f1ece0;border:1px solid #e4d9bf;border-radius:999px;padding:2px 9px}
+#gh-additions .gh-acts{display:flex;gap:8px}
+#gh-additions .gh-acts button{flex:1;border-radius:10px;border:1px solid var(--line,rgba(0,0,0,.09));background:var(--card,#fff);color:inherit;padding:9px;font-size:13px;cursor:pointer}
+#gh-additions .gh-acts button[data-a="approve"]{background:var(--accent,#2f6b52);border-color:var(--accent,#2f6b52);color:var(--bg,#fff)}
+#gh-additions .gh-empty{text-align:center;color:#8a7d63;font-size:13px;padding:20px 0}
+
+/* إضافة متشابه من جوّه ركن المتشابهات — بألوان التطبيق (أخضر/ذهبي من متغيرات المنشور) */
+.gh-addbtn{display:block;width:100%;margin:10px 0 4px;border:1px dashed var(--gold,#b9893b);background:var(--bg-soft,#fbf8f1);color:var(--ink,#26221a);border-radius:12px;padding:10px;font-size:13.5px;cursor:pointer}
+.gh-addbtn:active{background:var(--gold-soft,rgba(185,137,59,.22))}
+#gh-addsheet{position:fixed;inset:0;z-index:9200;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+#gh-addsheet .gh-sheet-in{width:100%;max-height:100%;overflow:auto;background:var(--bg-soft,#fbf8f1);color:var(--ink,#26221a);border-radius:18px 18px 0 0;padding:14px 14px 22px;font-family:system-ui,'IBM Plex Sans Arabic',sans-serif}
+#gh-addsheet .gh-sheet-h{font-weight:700;font-size:15px;margin-bottom:12px}
+#gh-addsheet .gh-lbl{display:block;font-size:12.5px;color:var(--ink-soft,#5c5544);margin-bottom:10px}
+#gh-addsheet .gh-in{display:block;width:100%;margin-top:6px;border:1px solid var(--line,rgba(0,0,0,.09));background:var(--card,#fff);color:inherit;border-radius:10px;padding:10px;font-size:14px;font-family:inherit}
+#gh-addsheet .gh-msg{font-size:12.5px;min-height:18px;margin:4px 0 8px;color:var(--ink-soft,#5c5544)}
+#gh-addsheet .gh-msg.err{color:#a33}
+#gh-addsheet .gh-msg.ok{color:#2f6b52}
+#gh-addsheet .gh-sheet-acts{display:flex;gap:8px;flex-wrap:wrap}
+#gh-addsheet .gh-sheet-acts button{flex:1;min-width:104px;border-radius:10px;border:1px solid var(--gold,#b9893b);background:var(--card,#fff);color:inherit;padding:10px;font-size:13px;cursor:pointer;font-family:inherit}
+#gh-addsheet .gh-primary{background:var(--green,#2f6b52);border-color:var(--green,#2f6b52);color:var(--bg,#fff)}
+#gh-addsheet .gh-hint{font-size:11.5px;color:var(--ink-faint,#8a8271);margin-top:10px;line-height:1.6}
+#gh-addsheet .gh-q{font-weight:700;font-size:13.5px;margin:6px 0 10px;color:var(--ink,#26221a)}
+.gh-merged-card{margin-top:8px}
+.gh-merged-card.gh-local{border-color:var(--gold,#b9893b)}
+#gh-addsheet .gh-kinds{display:flex;gap:8px;margin:4px 0 12px}
+#gh-addsheet .gh-kinds button{flex:1;border:1px solid var(--gold,#b9893b);background:var(--card,#fff);color:inherit;border-radius:999px;padding:8px;font-size:13px;font-family:inherit;cursor:pointer}
+#gh-addsheet .gh-kinds button.on{background:var(--green,#2f6b52);border-color:var(--green,#2f6b52);color:var(--bg,#fff)}
+#gh-additions .gh-note{width:100%;margin:6px 0 8px;border:1px solid #e4d9bf;border-radius:8px;padding:8px;font-size:12.5px;font-family:inherit}
+
+/* شريط تحديث شاشة المراجعة */
+#gh-additions .gh-refresh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+#gh-additions .gh-refresh button{font-family:inherit;font-size:13px;padding:7px 12px;border-radius:10px;border:1px solid var(--line,rgba(0,0,0,.09));background:var(--card,#fff);color:var(--accent,#134d34);cursor:pointer}
+#gh-additions .gh-msg.ok{color:var(--accent,#134d34)}
+
+/* عدّاد طول النص */
+#gh-additions .gh-count, #gh-addsheet .gh-count{font-size:12px;opacity:.6;margin:-4px 0 8px;text-align:left}
