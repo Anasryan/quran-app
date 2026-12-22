@@ -299,7 +299,8 @@
     this._buf = null;
     this._ended = null;
     this._endPromise = null;
-    this.worker = new Worker(BASE + 'ghaith-worker.js', { type: 'module' });
+    /* كلاسيكي مش module: module workers مش موجودة في فايرفوكس ٩٣ */
+    this.worker = new Worker(BASE + 'ghaith-worker-classic.js');
     this.ready = new Promise(function (resolve, reject) {
       self.worker.onmessage = function (e) {
         var m = e.data;
