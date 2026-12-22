@@ -89,14 +89,20 @@
     return this.checker ? this.checker.ayahs : [];
   };
 
+  /* المايك بيوصل ٥٠ مللي في المرة، والمحرك بيشتغل بقطع ١٠٠ مللي: بنجمّع الباقي
+     بدل ما نرميه (قبل كده أي بلوك أصغر من ١٠٠ مللي كان بيضيع تمامًا). */
   Session.prototype.push = function (samples) {
     if (!this.running) return;
-    var c = this.checker, self = this;
-    for (var i = 0; i < samples.length; i += CHUNK) {
-      var part = samples.subarray(i, Math.min(i + CHUNK, samples.length));
-      if (part.length < CHUNK) { this.tail = part; continue; }
-      this.feedChunk(part);
+    var buf;
+    if (this._buf && this._buf.length) {
+      buf = new Float32Array(this._buf.length + samples.length);
+      buf.set(this._buf, 0); buf.set(samples, this._buf.length);
+    } else {
+      buf = samples;
     }
+    var i = 0;
+    for (; i + CHUNK <= buf.length; i += CHUNK) this.feedChunk(buf.subarray(i, i + CHUNK));
+    this._buf = i < buf.length ? buf.slice(i) : null;
     this.onUpdate(this.ayahs());
   };
 
@@ -138,6 +144,12 @@
   Session.prototype.finish = function () {
     this.running = false;
     if (this.checker) this.checker.end();
+    /* لو المسار الحقيقي قيّم كل الكلمات، مفيش داعي للمرور الأخير:
+       بيمسك الشاشة ثواني وبيرجع نفس النتيجة. بيشتغل بس لو فيه كلمات لسه معلّقة. */
+    var pending = 0;
+    this.ayahs().forEach(function (a) { a.words.forEach(function (w) { if (w.status === 'pending' || w.status === 'current') pending++; }); });
+    this.pendingAtEnd = pending;
+    if (!pending) return Promise.resolve({ filled: 0, slips: [], skipped: true });
     return this.finalPass();
   };
 

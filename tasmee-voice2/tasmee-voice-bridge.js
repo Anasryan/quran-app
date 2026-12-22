@@ -6,7 +6,7 @@
   if (window.GhTasmeeVoiceBridge) return;
   window.GhTasmeeVoiceBridge = 1;
 
-  var btn = null, statusEl = null, promptEl = null, session = null, ctx = null, stream = null, node = null;
+  var btn = null, statusEl = null, promptEl = null, session = null, mic = null;
 
   function onTasmee() { return /^#\/tasmee/.test(location.hash || ''); }
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
@@ -91,9 +91,7 @@
   }
 
   function stop() {
-    if (node) { node.disconnect(); node = null; }
-    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
-    if (ctx) { ctx.close(); ctx = null; }
+    if (mic) { try { mic.close(); } catch (e) {} mic = null; }
     if (btn) btn.textContent = '🎙 تسميع بالصوت';
     if (promptEl) promptEl.style.display = 'none';
   }
@@ -125,20 +123,19 @@
       session = s;
       btn.textContent = '⏹ وقف التسميع';
       if (statusEl) statusEl.textContent = 'بيسمع… اتكلم عادي';
-      return navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false } });
-    }).then(function (st) {
-      stream = st;
-      ctx = new AudioContext({ sampleRate: 16000 });
-      var src = ctx.createMediaStreamSource(st);
-      node = ctx.createScriptProcessor(4096, 1, 1);
-      node.onaudioprocess = function (e) {
+      return import('./tasmee-engine/src/mic.js');
+    }).then(function (micmod) {
+      /* مايك المحرك نفسه: AudioWorklet + إعادة معايرة لـ١٦ كيلو.
+         قبل كده كنا بنستخدم ScriptProcessor وبنفترض إن الكونتكست ١٦ كيلو —
+         سفاري على الآيفون بيتجاهل الطلب ويديك ٤٨ كيلو، فالصوت كان بيتقيّم أسرع ٣ مرات. */
+      return micmod.openMicrophone(function (samples) {
         if (!session) return;
-        var d = e.inputBuffer.getChannelData(0);
-        session.push(new Float32Array(d));
+        session.push(samples);
         if (promptEl) promptEl.style.display = session.silence >= 10 ? 'block' : 'none';
-      };
-      src.connect(node);
-      node.connect(ctx.destination);
+      });
+    }).then(function (m) {
+      mic = m;
+      if (statusEl) statusEl.textContent = 'بيسمع… (' + Math.round(m.deviceRate / 1000) + ' كيلو)';
     }).catch(function (err) {
       if (statusEl) statusEl.textContent = 'مشكلة: ' + err.message;
       session = null; stop();
