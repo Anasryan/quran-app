@@ -22,28 +22,29 @@
     return best;
   }
 
-  /* آية → كلماتها، زي ما tasmee-ayah.js بيبنيها */
+  /* آية → كلماتها. الصفحة بتدي كل كلمة data-id="سورة:آية:ترتيب" — بنعتمد عليه
+     بدل نص العدد، لأن أرقام الآيات في المصحف مرسومة كرموز خط مش أرقام. */
   function mapWords(p) {
-    var out = [], g = null;
-    var nodes = p.querySelectorAll('.mw, .mnum');
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      if (n.classList.contains('mw')) {
-        if (!g) g = { words: [], num: null };
-        g.words.push(n);
-      } else {
-        if (g) { g.num = parseInt((n.textContent || '').replace(/[^\d٠-٩]/g, '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10); out.push(g); }
-        g = null;
-      }
-    }
+    var out = [], byKey = {};
+    [].slice.call(p.querySelectorAll('.mw[data-id]')).forEach(function (n) {
+      var id = (n.getAttribute('data-id') || '').split(':');
+      var sura = parseInt(id[0], 10), ayah = parseInt(id[1], 10), wi = parseInt(id[2], 10);
+      if (!sura || !ayah || isNaN(wi)) return;
+      var k = sura + ':' + ayah;
+      var g = byKey[k];
+      if (!g) { g = byKey[k] = { num: ayah, sura: sura, words: [] }; out.push(g); }
+      g.words[wi] = n;
+    });
+    out.forEach(function (g) { g.words = g.words.filter(Boolean); });
     return out;
   }
 
   function currentRange(p) {
-    var sel = document.querySelector('.tasmee-dock .range-box select');
-    var sura = sel ? parseInt(sel.value, 10) : NaN;
-    var gs = mapWords(p).filter(function (g) { return g.num; });
+    var gs = mapWords(p);
     if (!gs.length) return null;
+    var sel = document.querySelector('.tasmee-dock .range-box select');
+    var sura = sel ? parseInt(sel.value, 10) : gs[0].sura;
+    if (!sura) sura = gs[0].sura;
     return { sura: sura, first: gs[0].num, last: gs[gs.length - 1].num, groups: gs };
   }
 
@@ -73,7 +74,9 @@
     btn.type = 'button';
     btn.className = 'ghv-btn';
     btn.textContent = '🎙 تسميع بالصوت';
-    btn.style.cssText = 'margin:6px;padding:8px 12px;border-radius:10px;border:1px solid #dcd6c8;background:#fffdf8;font:inherit;cursor:pointer';
+    btn.style.cssText = 'display:block!important;position:fixed;bottom:132px;inset-inline-end:16px;z-index:9999;' +
+      'margin:0;padding:10px 16px;border-radius:999px;border:1px solid #dcd6c8;background:#1f6f54;color:#fff;' +
+      'font:inherit;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer';
     statusEl = document.createElement('span');
     statusEl.className = 'ghv-status';
     statusEl.style.cssText = 'margin-inline-start:8px;font-size:12px;color:#6f6a5e';
