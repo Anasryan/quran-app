@@ -6,7 +6,7 @@
   if (window.GhTasmeeVoiceBridge) return;
   window.GhTasmeeVoiceBridge = 1;
 
-  var btn = null, statusEl = null, promptEl = null, session = null, mic = null;
+  var btn = null, statusEl = null, promptEl = null, meterEl = null, session = null, mic = null;
 
   function onTasmee() { return /^#\/tasmee/.test(location.hash || ''); }
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
@@ -85,13 +85,20 @@
     promptEl.style.cssText = 'display:none;margin:8px;padding:10px;border-radius:12px;background:#fffdf8;border:1px solid #dcd6c8';
     promptEl.innerHTML = 'سكتت ١٠ ثواني — <b>كمّل ولا خلصت؟</b>';
     btn.addEventListener('click', toggle);
+    meterEl = document.createElement('div');
+    meterEl.className = 'ghv-meter';
+    meterEl.style.cssText = 'position:fixed;bottom:186px;inset-inline-end:16px;width:149px;height:6px;' +
+      'border-radius:3px;background:rgba(0,0,0,.14);z-index:9999;display:none;overflow:hidden';
+    meterEl.innerHTML = '<i style="display:block;height:100%;width:0%;background:#1f6f54;border-radius:3px"></i>';
     dock.appendChild(btn);          /* بره .gh-dock-bar: التطبيق بيعيد رسم الشريط */
     dock.appendChild(statusEl);
     dock.appendChild(promptEl);
+    dock.appendChild(meterEl);
   }
 
   function stop() {
     if (mic) { try { mic.close(); } catch (e) {} mic = null; }
+    if (meterEl) { meterEl.style.display = 'none'; meterEl.firstChild.style.width = '0%'; }
     if (btn) btn.textContent = '🎙 تسميع بالصوت';
     if (promptEl) promptEl.style.display = 'none';
   }
@@ -111,7 +118,7 @@
     if (!range || !range.sura) { if (statusEl) statusEl.textContent = 'اختار السورة الأول'; return; }
     session = null;
     if (statusEl) statusEl.textContent = 'بحمّل المحرك…';
-    GhTasmeeEngine.create({
+    GhTasmeeEngine.createWorker({
       sura: range.sura, first: range.first, last: range.last,
       onUpdate: function (ayahs) { paint(range.groups, ayahs); },
       onPrompt: function () { if (promptEl) promptEl.style.display = 'block'; },
@@ -132,6 +139,17 @@
         if (!session) return;
         session.push(samples);
         if (promptEl) promptEl.style.display = session.silence >= 10 ? 'block' : 'none';
+        /* إشارة إن المايك شغال فعلًا: مستوى الصوت بيتحرك مع كل بلوك */
+        if (meterEl) {
+          meterEl.style.display = 'block';
+          var lvl = Math.min(1, (session.level || 0) * 14);
+          meterEl.firstChild.style.width = Math.round(lvl * 100) + '%';
+        }
+        if (statusEl && session) {
+          statusEl.textContent = session.lagSec > 1
+            ? ('بيسمع… المحرك متأخر ' + ar(Math.round(session.lagSec)) + ' ث')
+            : 'بيسمع… اتكلم عادي';
+        }
       });
     }).then(function (m) {
       mic = m;

@@ -282,9 +282,117 @@
   }
 
   /* ---------- واجهة الاستخدام ---------- */
+
+  /* ---------- نفس الجلسة لكن المحرك في worker ----------
+     الجهاز اللي مابيدعمش SIMD بياخد ضعف الزمن الحقيقي، فلو شغّلناه على
+     الـmain thread الصفحة بتتجمّد. هنا الصوت بيتبعت للـworker والصفحة تفضل حيّة. */
+  function WorkerSession(opts) {
+    var self = this;
+    this.sura = opts.sura; this.first = opts.first; this.last = opts.last;
+    this.onUpdate = opts.onUpdate || function () {};
+    this.onPrompt = opts.onPrompt || function () {};
+    this.onDone = opts.onDone || function () {};
+    this._ayahs = [];
+    this.running = true;
+    this.silence = 0; this.prompted = false; this.peak = 0.001; this.level = 0;
+    this.sent = 0; this.done = 0; this.lagSec = 0;
+    this._buf = null;
+    this._ended = null;
+    this._endPromise = null;
+    this.worker = new Worker(BASE + 'ghaith-worker.js', { type: 'module' });
+    this.ready = new Promise(function (resolve, reject) {
+      self.worker.onmessage = function (e) {
+        var m = e.data;
+        if (m.type === 'loaded') {
+          self.version = m.version; self.kernels = m.kernels;
+          self._post({ type: 'open', sura: opts.sura, first: opts.first, last: opts.last, seq: 0 });
+          resolve(self);
+        } else if (m.type === 'state') {
+          self._apply(m.flat);
+          self.done = m.seq || 0;
+          self.lagSec = Math.max(0, (self.sent - self.done) * CHUNK / RATE);
+          self.onUpdate(self._ayahs);
+          if (m.ended && self._endResolve) { self._endResolve({ filled: 0, slips: [], skipped: true }); self._endResolve = null; }
+        } else if (m.type === 'failed') {
+          self.error = m.message;
+          if (self._endResolve) { self._endResolve({ filled: 0, slips: [], error: m.message }); self._endResolve = null; }
+        }
+      };
+      self.worker.onerror = function (e) { self.error = (e && e.message) || 'worker error'; reject(new Error(self.error)); };
+      self._post({ type: 'load', files: {
+        wasm: BASE + (opts.nosimd ? 'tasmee-nosimd.wasm' : 'tasmee.wasm'),
+        wasmNoSimd: BASE + 'tasmee-nosimd.wasm',
+        model: BASE + 'model.tsm', spans: BASE + 'word_spans.json' } });
+    });
+  }
+
+  WorkerSession.prototype._post = function (msg, transfer) {
+    if (transfer) this.worker.postMessage(msg, transfer); else this.worker.postMessage(msg);
+  };
+
+  WorkerSession.prototype._apply = function (flat) {
+    var byNum = {}, order = [];
+    for (var i = 0; i + 2 < flat.length; i += 3) {
+      var n = flat[i], wi = flat[i + 1], st = flat[i + 2];
+      var a = byNum[n];
+      if (!a) { a = byNum[n] = { number: n, words: [] }; order.push(a); }
+      a.words[wi] = { status: st };
+    }
+    order.forEach(function (a) { a.words = a.words.filter(Boolean); });
+    this._ayahs = order;
+  };
+
+  WorkerSession.prototype.ayahs = function () { return this._ayahs; };
+
+  WorkerSession.prototype.push = function (samples) {
+    if (!this.running) return;
+    var i, rms = 0;
+    for (i = 0; i < samples.length; i++) rms += samples[i] * samples[i];
+    rms = Math.sqrt(rms / samples.length);
+    this.level = rms;
+    if (rms > this.peak) this.peak = rms;
+    var quiet = rms < Math.max(this.peak * QUIET_RATIO, 0.0015);
+    if (quiet) {
+      this.silence += samples.length / RATE;
+      if (this.silence >= PROMPT_SEC && !this.prompted) { this.prompted = true; this.onPrompt(); }
+    } else { this.silence = 0; this.prompted = false; }
+
+    var buf;
+    if (this._buf && this._buf.length) {
+      buf = new Float32Array(this._buf.length + samples.length);
+      buf.set(this._buf, 0); buf.set(samples, this._buf.length);
+    } else buf = samples;
+    var at = 0;
+    for (; at + CHUNK <= buf.length; at += CHUNK) {
+      var part = buf.slice(at, at + CHUNK);
+      this.sent++;
+      this._post({ type: 'feed', samples: part, seq: this.sent }, [part.buffer]);
+    }
+    this._buf = at < buf.length ? buf.slice(at) : null;
+  };
+
+  WorkerSession.prototype.finish = function () {
+    var self = this;
+    this.running = false;
+    if (this._endPromise) return this._endPromise;
+    this._endPromise = new Promise(function (resolve) {
+      self._endResolve = resolve;
+      self._post({ type: 'end', seq: self.sent });
+      setTimeout(function () { if (self._endResolve) { self._endResolve({ filled: 0, slips: [], skipped: true }); self._endResolve = null; } }, 120000);
+    });
+    return this._endPromise;
+  };
+
+  WorkerSession.prototype.close = function () { try { this.worker.terminate(); } catch (e) {} };
+
   window.GhTasmeeEngine = {
     load: load,
     version: function () { return tasmee ? tasmee.version : null; },
+    /* الجلسة اللي بتشغّل المحرك في worker (المسار الافتراضي في الواجهة) */
+    createWorker: function (opts) {
+      var s = new WorkerSession(opts);
+      return s.ready.then(function () { return s; });
+    },
     create: function (opts) {
       var s = new Session(opts);
       return load().then(function (t) {
