@@ -1,0 +1,5 @@
+/* صورة المشاركة جوه الشيت: تتعرض بدل ما تتفتح صفحة فاضية */
+.gh-share-done{display:flex;flex-direction:column;gap:10px;align-items:center;padding:4px 0 2px}
+.gh-share-img{width:100%;max-width:320px;height:auto;border-radius:12px;border:1px solid var(--line,rgba(0,0,0,.09));box-shadow:0 4px 14px rgba(0,0,0,.12);-webkit-user-select:none;user-select:none}
+.gh-share-tip{margin:0;font-size:13px;color:var(--ink-soft,#7a6a44);text-align:center}
+.gh-share-dl{width:100%;max-width:320px;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center}

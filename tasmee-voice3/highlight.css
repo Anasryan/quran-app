@@ -1,0 +1,35 @@
+/* تلوين الآيات — ألوان متعددة، وتظليل نضيف على الأسطر المتعددة */
+[data-key].gh-hl-1,[data-key].gh-hl-2,[data-key].gh-hl-3,[data-key].gh-hl-4,[data-key].gh-hl-5,[data-key].gh-hl-6{
+  border-radius:0;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+  padding:0 .10em;
+  margin:0 -.10em;
+  position:relative;
+  z-index:0;
+  /* شريط بارتفاع النص بالظبط، مش كتلة على ارتفاع السطر كله */
+  background-repeat:no-repeat !important;
+  background-position:50% 52% !important;
+  background-size:100% .92em !important;
+}
+/* أطراف الشريط مستديرة على أول وآخر مقطع في كل سطر */
+[data-key].gh-hl-run-start{border-start-start-radius:6px;border-end-start-radius:6px}
+[data-key].gh-hl-run-end{border-start-end-radius:6px;border-end-end-radius:6px}
+/* لوحة الألوان */
+.gh-hl-sheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.gh-hl-box{width:100%;max-width:520px;background:var(--bg-soft,#fffdf8);color:var(--ink,#26221a);border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));font-family:inherit}
+.gh-hl-h{font-size:15px;font-weight:700;margin-bottom:12px}
+.gh-hl-row{display:flex;gap:10px;justify-content:space-between;margin-bottom:14px}
+.gh-hl-sw{width:44px;height:44px;border-radius:50%;border:2px solid rgba(0,0,0,.12);cursor:pointer;position:relative}
+.gh-hl-sw.on{box-shadow:0 0 0 3px var(--accent,#2f6b52)}
+.gh-hl-acts{display:flex;gap:8px}
+.gh-hl-btn{flex:1;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--card,#fff);color:inherit;border-radius:12px;padding:11px;font-family:inherit;font-size:14px;cursor:pointer}
+.gh-hl-btn.ghost{background:transparent}
+
+/* ألوان أزرار اللوحة نفسها */
+.gh-hl-sw.gh-hl-1{background:#f5d65e}
+.gh-hl-sw.gh-hl-2{background:#78c48c}
+.gh-hl-sw.gh-hl-3{background:#78aae6}
+.gh-hl-sw.gh-hl-4{background:#e98caa}
+.gh-hl-sw.gh-hl-5{background:#f0a55f}
+.gh-hl-sw.gh-hl-6{background:#aa91e1}
