@@ -69,6 +69,18 @@
     styleEl.textContent = css;
     READY = 1;
   }
+  /* وضع العرض اللي المستخدم فتح بيه القارئ (شاشة كاملة / الشرايط مخفية) بيتاخد
+     أول ما تظهر صفحة، ويتعاد بنفسه بعد كل تقليب — من غير أي قياس للمقاس. */
+  function captureState() {
+    if (STATE) return true;
+    if (!document.querySelector('.mpage')) return false;
+    STATE = {
+      bh: document.body.classList.contains('bars-hidden'),
+      br: document.body.classList.contains('bars-return')
+    };
+    publish();
+    return true;
+  }
   function applySize() {
     SIZE = computeSize();
     publish();
@@ -78,6 +90,7 @@
   /* بعد ما الصفحة تترسم: تظبيط بلوك الشارة + حالة العرض (المقاس ما بيتغيّرش) */
   document.addEventListener('DOMContentLoaded', function () {
     publish();
+    [0, 300, 800, 1500, 2500].forEach(function (ms) { setTimeout(captureState, ms); });
   });
   window.addEventListener('load', function () { publish(); });
   /* بعد كل تقليب: تعديل واحد على حالة العرض عشان تفضل زي ما كانت قبل التقليب */
@@ -177,8 +190,10 @@
   }, { capture: true, passive: true });
 
   window.addEventListener('hashchange', function () {
-    /* المقاس ثابت — مفيش أي إعادة حساب بعد التنقل */
+    /* المقاس ثابت — مفيش أي إعادة حساب بعد التنقل؛ بس استرجاع وضع العرض */
+    if (!captureState()) setTimeout(captureState, 120);
     restoreState();
+    setTimeout(restoreState, 700);
   }, true);
 
   var lastVW = window.innerWidth, lastVH = window.innerHeight;
