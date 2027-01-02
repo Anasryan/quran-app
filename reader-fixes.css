@@ -1,0 +1,373 @@
+/* مساحة لمس أسهم الحافة: شريط صغير في نص الشاشة بدل طول الصفحة كله */
+.edge-zone{top:50% !important;bottom:auto !important;height:120px !important;transform:translateY(-50%)}
+.edge-zone.edge-left{border-radius:0 12px 12px 0}
+.edge-zone.edge-right{border-radius:12px 0 0 12px}
+
+/* السكرولر: الرقم يبان بوضوح أثناء السحب */
+.scrub[data-gh-scrub]{touch-action:none}
+/* R-137: سكرولر أكبر وأوضح — السكة بتمثّل المصحف كله، والمقبض للضبط الناعم */
+.scrub[data-gh-scrub]{padding:12px 16px;gap:12px;min-width:min(92vw,420px);max-width:92vw;height:46px;box-sizing:border-box;opacity:.96}
+.scrub[data-gh-scrub] .sc-num{min-width:84px;text-align:center;font-size:12.5px}
+.scrub[data-gh-scrub] .sc-rail{flex:1 1 auto;width:auto;min-width:120px;height:10px;border-radius:6px;position:relative;overflow:visible;cursor:pointer}
+.scrub[data-gh-scrub] .sc-rail i{height:100%;border-radius:6px;transition:none}
+.scrub[data-gh-scrub] .sc-thumb{position:absolute;top:50%;right:0;left:auto;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#a9854d;border:2px solid rgba(255,255,255,.85);box-shadow:0 1px 5px rgba(0,0,0,.35);transform:translateX(50%);pointer-events:none;box-sizing:border-box}
+.scrub[data-gh-scrub] .sc-thumb{transform:translateX(-50%)}
+.scrub[data-gh-scrub] .sc-rail{direction:ltr}
+html[dir="ltr"] .scrub[data-gh-scrub] .sc-num{min-width:84px;width:84px;font-size:11.5px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.scrub.on .sc-thumb{background:#e8c98d}
+.scrub[data-gh-scrub].on{padding:12px 16px;height:46px}
+.scrub[data-gh-scrub].on .sc-num{font-size:15px;font-weight:800;letter-spacing:.4px}
+.scrub[data-gh-scrub].on{padding:9px 18px}
+
+/* لوحة «مشاركة الآية كصورة»: كانت الطبقة المعتمة (z-index:46) فوق اللوحة (z-index تلقائي)
+   فالنص يبان مطفي، وأي لمس يقع على الطبقة فيقفل اللوحة. رفعنا اللوحة فوق الطبقة. */
+.share-wrap .share-panel{position:relative;z-index:49}
+/* ونفس الضمان لأي شيت عام: الشيت فوق طبقة التعطيل */
+.sheet{z-index:41}
+.sheet-overlay{z-index:40}
+
+/* مدخل «مقصد السورة»: نبضتين هاديتين وبعدها يفضل ثابت */
+.surah-head .sh-hint.pulse{animation:gh-hint-pulse 2.2s ease-in-out 2}
+@keyframes gh-hint-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(185,137,59,0);opacity:.85}
+  50%{box-shadow:0 0 0 5px rgba(185,137,59,.16),0 0 12px 3px rgba(185,137,59,.30);opacity:1}
+}
+@media (prefers-reduced-motion: reduce){.surah-head .sh-hint.pulse{animation:none;box-shadow:0 0 0 3px rgba(185,137,59,.14)}}
+
+/* بدون بلور: خلفية لون صريح للهيدر والشريط السفلي في كل الشاشات */
+.appbar,.bottomnav{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:var(--bg) !important}
+.bottomnav{background:var(--bg-soft) !important}
+body.tafsir-mode .appbar{background:var(--bg) !important}
+/* البارات تختفي أثناء التقليب وترجع بأول لمسة (نفس سلوك شاشة المصحف) */
+body.bars-hidden .appbar,body.bars-hidden .bottomnav{transform:translateY(-102%);opacity:0;pointer-events:none}
+body.bars-hidden .bottomnav{transform:translateY(102%)}
+body.bars-return .appbar{transform:none;opacity:1;pointer-events:auto;transition:transform .18s ease,opacity .18s ease}
+body.bars-return .bottomnav{transform:none;opacity:1;pointer-events:auto;transition:transform .18s ease,opacity .18s ease}
+
+/* مجموعات الإعدادات */
+.gh-set-h{margin:18px 2px 8px;font-size:13px;font-weight:800;letter-spacing:.2px;color:var(--accent,#2f6b52);display:flex;align-items:center;gap:8px}
+.gh-set-h::after{content:"";flex:1;height:1px;background:var(--line,rgba(0,0,0,.12))}
+#view > .gh-set-h:first-child{margin-top:6px}
+.gh-data-card .setting-row{width:100%;background:transparent;border:0;border-top:1px solid var(--line,rgba(0,0,0,.08));border-radius:0}
+
+/* فقاعة النصيحة: طبقة فوق المحتوى، بتختفي لوحدها، ومابتزقّش الصفحة */
+.tip{transition:opacity .25s ease,transform .25s ease;max-width:min(88vw,300px);pointer-events:none !important}
+.tip.gh-tip-out{opacity:0 !important;transform:translateY(4px);pointer-events:none}
+/* شاشة التسميع: مساحة تحت المحتوى عشان قايمة الجلسات ماتقعدش ورا شريط الأزرار */
+#view.gh-has-dock{padding-bottom:calc(370px + env(safe-area-inset-bottom,0px))}
+/* الزرار المعطّل يبان معطّل بدل ما يبان زرار شغال وميت */
+.chip:disabled,.chip[disabled]{opacity:.45;filter:grayscale(.3);cursor:default}
+
+/* دائرة تدبر السورة تبان أكتر: أكبر، بلون الذهب الكامل، وهالة خفيفة دائمة */
+.surah-head .sh-hint{width:13px !important;height:13px !important;min-width:13px !important;min-height:13px !important;max-width:13px !important;max-height:13px !important;
+  background:var(--gold,#b9893b) !important;
+  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gold,#b9893b) 50%,transparent),0 0 9px 2px color-mix(in srgb,var(--gold,#b9893b) 34%,transparent) !important}
+.surah-head .sh-hint::after{inset:-110% !important;background:radial-gradient(circle,color-mix(in srgb,var(--gold,#b9893b) 22%,transparent) 0%,transparent 70%) !important}
+.surah-head .sh-hint.pulse{animation:gh-hint-pulse 2.4s ease-in-out 3}
+
+/* شريط نوع الغلط فوق الكلمة في التسميع */
+.gh-tt{position:fixed;z-index:75;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:4px;padding:6px;border-radius:12px;max-width:calc(100vw - 16px);box-sizing:border-box;
+  background:var(--card,#1a2422);border:1px solid var(--line,rgba(255,255,255,.12));box-shadow:0 6px 20px rgba(0,0,0,.35);
+  font-family:inherit}
+.gh-tt-b{border:0;background:transparent;color:var(--ink,#e8e2d4);font-family:inherit;font-size:12px;line-height:1.25;padding:6px 6px;border-radius:8px;cursor:pointer;text-align:center;width:100%;min-height:34px;display:flex;align-items:center;justify-content:center}
+.gh-tt-b.on{background:var(--accent-soft,rgba(212,175,106,.18));color:var(--accent,#d4af6a)}
+.gh-tt-tashkeel{border-bottom:2px solid #d4af6a}
+.gh-tt-tajweed{border-bottom:2px solid #6aa8d4}
+.gh-tt-word{border-bottom:2px solid #e08080}
+.gh-tt-hifz{border-bottom:2px solid #d4af6a}
+.gh-tt-mix{border-bottom:2px solid #e08080}
+.gh-tt-similar{border-bottom:2px solid #9ad46a}
+.gh-tt-pron{border-bottom:2px solid #6aa8d4}
+.gh-tt-forgot{border-bottom:2px solid #b0a8e0}
+.gh-tt-x{border:0;background:transparent;color:var(--ink-faint,#7d7768);font-size:15px;padding:2px 6px;cursor:pointer}
+/* علامة نوع الغلط على الكلمة نفسها */
+.mw.gh-t-tashkeel{box-shadow:inset 0 -2px 0 0 #d4af6a}
+.mw.gh-t-tajweed{box-shadow:inset 0 -2px 0 0 #6aa8d4}
+.mw.gh-t-word{box-shadow:inset 0 -2px 0 0 #e08080}
+
+/* كشف الآية كاملة عند الدوس على رقمها في التسميع */
+.gh-peek:not(body){position:fixed;left:10px;right:10px;bottom:calc(300px + env(safe-area-inset-bottom,0px));z-index:60;max-width:620px;margin:0 auto;
+  background:var(--card,#1a2422);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:16px;padding:12px 14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.gh-peek-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.gh-peek-n{font-size:12px;color:var(--gold,#d4af6a)}
+.gh-peek-x{border:0;background:transparent;color:var(--ink-faint,#7d7768);font-size:18px;line-height:1;padding:0 4px;cursor:pointer}
+.gh-peek-t{font-family:"Amiri Quran","Noto Naskh Arabic",serif;font-size:20px;line-height:2;color:var(--ink,#e8e2d4)}
+/* عدّاد الإطارات المخفي */
+.gh-perf{position:fixed;top:6px;left:6px;z-index:99;display:flex;flex-direction:column;gap:1px;
+  background:rgba(0,0,0,.72);color:#7CFC9B;font-family:ui-monospace,monospace;font-size:10.5px;padding:5px 7px;border-radius:8px;line-height:1.35}
+.gh-perf b{font-size:12px;color:#fff}
+
+/* الشيت على الشاشات القصيرة: الأزرار صف بيتسكرول والتابات تلتف، عشان نص الكارت مايتعصرش */
+@media (max-height:700px){
+  .sheet .chips{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto;gap:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .sheet .chips > *{flex:0 0 auto !important;white-space:nowrap;font-size:12.5px !important;padding:8px 10px !important}
+  .sheet .tabs{flex-wrap:wrap;overflow:visible;row-gap:4px}
+  .sheet:has(.tabs) .sheet-body{min-height:45%}
+  .sheet .ayah-quote{max-height:72px}
+}
+
+/* سكرولر المصحف مايبانش خارج المصحف */
+body:not(.mushaf-mode) .scrub{display:none !important}
+
+/* زرار إغلاق كارت مقصد السورة */
+.mp-maqsad .gh-mq-x{position:absolute;top:4px;left:4px;z-index:3;width:26px;height:26px;border-radius:50%;
+  background:var(--bg);border:1px solid var(--line);color:var(--ink-soft);font-size:13px;line-height:1;
+  display:grid;place-items:center;padding:0}
+.mp-maqsad .gh-mq-x:active{background:var(--accent-soft)}
+
+/* تحكّم إظهار آيات التسميع */
+.tasmee-dock .gh-tas-vis{display:flex;gap:6px;justify-content:center;margin:6px 0 2px}
+.tasmee-dock .gh-tas-vis .chip{font-size:11.5px;padding:5px 10px;min-height:28px}
+
+/* إبراز علامة مقصد السورة وقت التلميح (بدون أي حركة) */
+.surah-head .sh-hint.gh-ring{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 55%,transparent),0 0 14px 3px color-mix(in srgb,var(--gold) 50%,transparent)}
+.surah-head .sh-hint.gh-ring::after{content:'';position:absolute;inset:-7px;border-radius:50%;
+  border:2px solid var(--gold);box-shadow:0 0 12px 2px color-mix(in srgb,var(--gold) 55%,transparent);pointer-events:none}
+.mw.gh-t-pron{box-shadow:inset 0 -2px 0 0 #7aa2c8}
+.mw.gh-t-forgot{box-shadow:inset 0 -2px 0 0 #b03030}
+
+/* مراجعة الأخطاء قبل التسميع */
+.gh-mr-ov{position:fixed;inset:0;z-index:9300;background:rgba(12,18,15,.55);display:flex;align-items:flex-end}
+.gh-mr-sheet{width:100%;max-height:82vh;display:flex;flex-direction:column;background:var(--bg-soft,#fbf8f1);
+  color:var(--ink,#26221a);border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+  box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+.gh-mr-h{font-size:15px;font-weight:700;margin-bottom:4px}
+.gh-mr-sub{font-size:12px;color:var(--ink-faint,#8a8271);margin-bottom:10px}
+.gh-mr-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gh-mr-row{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:10px 8px;
+  border-bottom:1px dashed var(--line,rgba(0,0,0,.1));background:none;border-left:0;border-right:0;border-top:0}
+.gh-mr-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.gh-mr-t b{font-size:13.5px;font-weight:600}
+.gh-mr-t i{font-style:normal;font-size:11.5px;color:var(--ink-faint,#8a8271);margin-top:2px}
+.gh-mr-go{color:var(--ink-faint,#8a8271);font-size:18px}
+.gh-mr-start{margin-top:10px}
+
+/* لوحة التسميع المطوية */
+.tasmee-dock .gh-dock-bar{display:none;width:100%;text-align:right;padding:9px 12px;border-radius:12px;
+  background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:600;border:0}
+.tasmee-dock.gh-dock-min .gh-dock-bar{display:block}
+.tasmee-dock.gh-dock-min > *:not(.gh-dock-bar){display:none !important}
+
+/* حجب الصفحة لحد ما خطها يتحمّل ومقاسها يثبت — بكلاس على html عشان يمسك أي عنصر جديد بعد إعادة الرسم */
+html.gh-turn-gate .page-pane,html.gh-turn-gate .mpage{opacity:0 !important}
+/* R-305 كانت بتلغي كل transform وقت البوابة — وده كان بيمنع تقليب المصحف الأفقي
+   (السحب بالإصبع + انزلاق الصفحة المجاورة) ويخلي الصفحة تظهر في الآخر مرة واحدة.
+   R-610: البوابة بتمنع الأنيميشن الرأسي بس، ومش بتلمس transform الصفحة. */
+html.gh-turn-gate #view{animation:none !important;transition:none !important}
+html.gh-turn-gate .mpage,html.gh-turn-gate .page-pane{animation:none !important}
+/* R-611: الصفحة المجاورة وقت السحب كانت بتترسم أضيق من الصفحة الحالية (خطها لسه ما نزلش)
+   فتبان «صفحة صغيرة» في الركن. بنجبرها تاخد نفس عرض الصفحة الحالية بالظبط. */
+body.mushaf-mode .pane-peek,body.mushaf-mode .pane-peek.mpage{
+  width:var(--mfw,100%) !important;min-width:var(--mfw,100%) !important;max-width:var(--mfw,100%) !important;
+  font-size:var(--mfs,20px) !important}
+/* R-603: الصفحة كانت بتظهر فجأة بعد البوابة. دلوقتي بتطفو بميل خفيف بدل القفزة. */
+.mpage,.page-pane{transition:opacity .16s ease !important}
+
+/* مسافة علوية صغيرة في وضع المصحف: السطر الأول كان ملزوق ٤px من حد الشاشة
+   فالتشكيل العلوي يبان مقطوع. ١٠px، والقياس: الصفحة بتطول ٦px وآخر سطر بيفضل ٤px فوق الحد. */
+body.mushaf-mode .mpage{padding-top:10px}
+
+/* الشريط العائم كان بيغطي آخر سطر في الصفحة (قياس: آخر سطر ٨٩٣px، الشريط يبدأ ٨٦١px).
+   الحل من غير ما نلمس الـfit: الشريط بينزل بره الشاشة مع اختفاء البارات وقت القراءة،
+   وبيرجع مع أول لمسة زي باقي البارات. */
+.scrub[data-gh-scrub]{transition:none}
+body.bars-hidden .scrub[data-gh-scrub]{opacity:0;visibility:hidden;pointer-events:none}
+body.bars-return .scrub[data-gh-scrub]{opacity:.96;visibility:visible;transition:none}
+
+/* R-502: تعتيم لوحة فوائد الآيات كان ٥٥٪ أسود على المصحف كله. بقى ١٠٪ بس وقت فتح اللوحة. */
+body.gh-faw-open .sheet-overlay.open{background:rgba(0,0,0,.10) !important}
+
+/* R-501: سطر المصدر — صغير جدًا جدًا عشان ما يزعجش القارئ */
+.gh-src-min{font-size:.45em;line-height:1.5;color:var(--ink-faint,#9a9282);opacity:.7;margin-top:5px;font-weight:400}
+
+/* سجل الأخطاء */
+.gh-ml-ov{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:63;opacity:0;transition:opacity .18s}
+.gh-ml-ov.on{opacity:1}
+.gh-ml-p{position:fixed;inset:0;z-index:64;background:var(--bg,#fbf8f1);color:var(--ink,#26221a);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .22s ease-out}
+.gh-ml-p.on{transform:none}
+.gh-ml-top{display:flex;align-items:flex-start;gap:10px;padding:14px;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
+.gh-ml-h{flex:1}
+.gh-ml-h h2{margin:0;font-size:17px}
+.gh-ml-sub{font-size:11.5px;color:var(--ink-soft,#6b6353);margin-top:3px}
+.gh-ml-x{border:0;background:transparent;font-size:24px;color:var(--ink-soft);cursor:pointer}
+.gh-ml-body{flex:1;overflow-y:auto;padding:12px 14px 40px}
+.gh-ml-kpis{display:flex;gap:10px;text-align:center}
+.gh-ml-kpis>div{flex:1;background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.08));border-radius:12px;padding:10px 6px}
+.gh-ml-kpis b{display:block;font-size:19px}
+.gh-ml-kpis span{font-size:11px;color:var(--ink-soft,#6b6353)}
+.gh-ml-types{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gh-ml-types span{font-size:11.5px;background:var(--gold-soft,rgba(185,137,59,.14));color:#8a6420;border-radius:999px;padding:3px 9px}
+.gh-ml-row{display:flex;align-items:center;gap:8px;width:100%;text-align:right;background:transparent;border:0;border-top:1px solid var(--line,rgba(0,0,0,.07));padding:9px 2px;font-family:inherit;color:inherit;cursor:pointer}
+.gh-ml-row span:first-child{flex:1}
+.gh-ml-row b{font-size:13.5px}
+.gh-ml-row i{display:block;font-style:normal;font-size:11px;color:var(--ink-soft,#6b6353);margin-top:2px}
+.gh-ml-go{color:var(--gold,#b9893b);font-size:18px}
+.gh-ml-empty{text-align:center;color:var(--ink-faint,#9a9282);font-size:13px;line-height:2;padding:30px 10px}
+
+/* حلول الأخطاء: شيت صغير بيطلع من تحت لما تدوس على أي خطأ */
+.gh-ml-remedy{position:fixed;inset-inline:0;bottom:0;z-index:66;max-width:760px;margin:0 auto;background:var(--card,#fff);color:var(--ink,#26221a);border-radius:18px 18px 0 0;padding:10px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);font-family:system-ui,'IBM Plex Sans Arabic',sans-serif}
+.gh-ml-remedy .grab{width:40px;height:4px;border-radius:99px;background:var(--line,rgba(0,0,0,.12));margin:0 auto 10px}
+.gh-ml-rh{font-weight:700;font-size:14.5px}
+.gh-ml-rt{font-size:11.5px;color:var(--ink-soft,#6b6353);margin:3px 0 10px}
+.gh-ml-racts{display:flex;flex-direction:column;gap:8px}
+.gh-ml-act{width:100%;text-align:right;border:1px solid var(--line,rgba(0,0,0,.1));background:var(--bg-soft,#f7f2e8);color:inherit;border-radius:12px;padding:11px 13px;font-size:13.5px;font-family:inherit;cursor:pointer}
+.gh-ml-act:active{background:var(--gold-soft,rgba(185,137,59,.18))}
+.gh-ml-exp{border:1px solid var(--line,rgba(0,0,0,.12));background:var(--card,#fff);color:var(--ink,#26221a);border-radius:999px;padding:6px 12px;font-size:12px;font-family:inherit;cursor:pointer;margin-inline-end:8px}
+
+/* ربط الحفظ جوه شيت الحل */
+.gh-ml-hook{border:1px dashed var(--gold,#b9893b);border-radius:12px;padding:10px 11px;margin:0 0 10px;background:var(--gold-soft,rgba(185,137,59,.10))}
+.gh-ml-hk-h{font-size:12.5px;font-weight:700;color:var(--ink,#26221a);display:flex;align-items:center;gap:6px}
+.gh-ml-ijt{font-size:8.5px;font-weight:400;opacity:.7;border:1px solid var(--gold,#b9893b);border-radius:999px;padding:1px 6px}
+.gh-ml-hk-sug{font-size:12.5px;line-height:1.9;margin:6px 0 8px;color:var(--ink,#26221a)}
+.gh-ml-hk-saved{font-size:11.5px;color:#8a6420;margin-bottom:6px}
+.gh-ml-hk-in{width:100%;box-sizing:border-box;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--card,#fff);color:inherit;border-radius:9px;padding:8px 10px;font-size:12.5px;font-family:inherit;margin-bottom:6px}
+.gh-ml-hk-save{border:1px solid var(--gold,#b9893b);background:var(--card,#fff);color:inherit;border-radius:999px;padding:5px 12px;font-size:12px;font-family:inherit;cursor:pointer}
+.gh-ml-hkchip{display:block;font-style:normal;font-size:10.5px;color:#8a6420;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:78vw}
+
+/* خطة المرحلة الأولى */
+.gh-s1-card .gh-s1-kpis{display:flex;gap:8px;margin:8px 0 6px}
+.gh-s1-card .gh-s1-kpis>div{flex:1;text-align:center;background:var(--gold-soft,rgba(185,137,59,.10));border-radius:10px;padding:7px 4px}
+.gh-s1-card .gh-s1-kpis b{display:block;font-size:16px;color:var(--ink,#26221a)}
+.gh-s1-card .gh-s1-kpis span{font-size:10px;opacity:.7}
+.gh-s1-bar{height:6px;border-radius:999px;background:rgba(0,0,0,.08);overflow:hidden}
+.gh-s1-bar i{display:block;height:100%;background:var(--gold,#b9893b);border-radius:999px}
+.gh-s1-fr{display:flex;align-items:center;gap:8px;margin:6px 0}
+.gh-s1-fl{font-size:12.5px;min-width:96px;opacity:.85}
+.gh-s1-fv{flex:1}
+.gh-s1-fv select{width:100%;font-family:inherit;font-size:13px;padding:7px 8px;border-radius:9px;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--card,#fff);color:inherit}
+.gh-s1-row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid rgba(0,0,0,.06)}
+.gh-s1-row.on{background:var(--gold-soft,rgba(185,137,59,.12));border-radius:10px;padding:9px 8px}
+.gh-s1-row.done .gh-s1-new{opacity:.55;text-decoration:line-through}
+.gh-s1-rd{min-width:82px;font-size:12px}
+.gh-s1-rd b{display:block;font-size:12.5px}
+.gh-s1-rd i{font-style:normal;font-size:10.5px;opacity:.65}
+.gh-s1-now{font-style:normal;font-size:9px;background:var(--gold,#b9893b);color:#fff;border-radius:999px;padding:1px 5px;margin-inline-start:3px}
+.gh-s1-rc{flex:1;font-size:12.5px;line-height:1.7}
+.gh-s1-new{cursor:pointer}
+.gh-s1-rev{font-size:11px;opacity:.7}
+.gh-s1-rest{font-size:11.5px;opacity:.55;padding:7px 2px;border-bottom:1px dashed rgba(0,0,0,.06)}
+.gh-s1-tick{width:30px;height:30px;border-radius:50%;border:1px solid var(--gold,#b9893b);background:transparent;color:var(--gold,#b9893b);font-size:15px;font-family:inherit;cursor:pointer}
+.gh-s1-row.done .gh-s1-tick{background:var(--gold,#b9893b);color:#fff}
+.gh-s1-back{font-size:12px;padding:7px 10px}
+
+/* EN: عنوان الهيدر ميطلعش بره وميلزقش في الأيقونة */
+body.gh-en .appbar .titles{min-width:0;overflow:hidden}
+body.gh-en .appbar .t{white-space:normal;overflow:hidden;text-overflow:clip;max-width:100%;font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body.gh-en .appbar .s{white-space:normal;overflow:visible;text-overflow:clip;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;font-size:12px;padding-top:1px}
+body.gh-en .appbar .t.brand{text-align:left}
+body.gh-en .appbar .actions{flex:0 0 auto}
+
+/* الإنجليزي بس: اللوجو على الطرف الشمال والعنوان جنبه.
+   العربي زي ما هو (لوجو شمال + عنوان يمين) — ده المرجع اللي أنس أكّد عليه بلقطة ٥:٢٦. */
+body.gh-en .appbar:has(> .actions > .brand-mark){justify-content:flex-start}
+body.gh-en .appbar:has(> .actions > .brand-mark) > .actions{order:-1}
+/* إنجليزي: اللوجو بقى على الشمال فمش محتاجين الـ134px اللي كانوا بيفرّقوا العنوان عن الأيقونة */
+body.gh-en .appbar:has(> .actions > .brand-mark) .titles{padding-left:0}
+
+/* القصص إنجليزي: تباعد السطور زي الملخص + العنوان ما يفكّش */
+body.gh-en .qs-body-p{line-height:1.7}
+body.gh-en #view .ls-title{line-height:1.35;font-size:23px}
+
+/* شريط نوع الغلط إنجليزي: خط أصغر شوية عشان الليبل الطويل ما ياخدش ٣ سطور */
+body.gh-en .gh-tt-b{font-size:11px;padding:5px 4px}
+
+
+/* R-612: زرار «فوائد الآيات» كان بيقع في نفس شريط الصفحات (لما الشريط يكبّر أو
+   يبان نصه) على بعض الأجهزة. رفعناه ١٤px فوق حد الشريط الأعلى، ووسّعنا الفاصل. */
+/* وقت تقليب الصفحة (فيه pane-peek) زر «فوائد الآيات» بيغطي النص — نخفيه لحد ما التقليب يخلص */
+body:has(.pane-peek) .page-fawaed{opacity:0 !important;pointer-events:none !important}
+body.mushaf-mode .page-fawaed{bottom:calc(132px + env(safe-area-inset-bottom)) !important;z-index:36}
+/* الشريط بيرتفع لما البارات تظهر (bottom 70) فبيوصل للزرار — الزرار بيقعد فوقه في الحالتين */
+body.mushaf-mode.bars-return .page-fawaed,body.mushaf-mode:not(.bars-hidden) .page-fawaed{bottom:calc(132px + env(safe-area-inset-bottom)) !important}
+body.mushaf-mode .scrub[data-gh-scrub]{max-width:min(92vw,calc(100vw - 108px))}
+
+
+/* R-613: شيبس قايمة الآية كانت بتتقص (نص غير مفهوم). منعنا القص ووسّعنا الحشو. */
+.amenu .chip,.amenu-list .amenu-item{white-space:nowrap;overflow:visible;text-overflow:clip;padding-inline:12px;min-width:auto}
+
+/* ---------- السكرولر: فوق البار السفلي، وتحته كل الطبقات ----------
+   z-index 42: أعلى من البار (40) وتحت كل الطبقات (45+). والإخفاء الفعلي بـbody.gh-overlay
+   (كلاس بيتظبط من reader-fixes.js بنفس قايمة __ghOverlayGuard) — مش :has() لأنها مش مدعومة
+   على متصفحات أندرويد القديمة. */
+.scrub[data-gh-scrub]{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;z-index:42!important}
+body.bars-hidden .scrub[data-gh-scrub],
+body.gh-overlay .scrub[data-gh-scrub],
+body:has(.amenu.open) .scrub[data-gh-scrub],
+body:has(.sheet.open) .scrub[data-gh-scrub],
+body:has(.sheet-overlay.open) .scrub[data-gh-scrub],
+body:has(.faw-wrap) .scrub[data-gh-scrub]{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+/* شبكة أمان: قايمة الآية والشيت فوق السكرولر دايمًا */
+.amenu{z-index:60!important}
+.sheet{z-index:62!important}
+.sheet-overlay{z-index:59!important}
+.faw-wrap{z-index:61!important}
+
+/* ---------- عيب «الأيقونات بتتحرك»: البار بينزلق ٦٣px كل مرة يتغيّر فيها وضعه ----------
+   عند التنقّل بين الشاشات (دخول/خروج المصحف) بنلغي حركة البار لحظيًا، فمفيش انزلاق
+   للأيقونات. حركة البار بالدوسة العادية (إظهار/إخفاء) بتفضل زي ما هي. */
+body.gh-bars-instant .appbar,
+body.gh-bars-instant .bottomnav,
+body.gh-bars-instant .page-fawaed{transition:none!important}
+
+/* ---------- وضع التجويد: مفيش إخفاء للصفحة ----------
+   [v245] القاعدة القديمة (visibility:hidden على gh-tj-pending) كانت بتخفي الصفحة
+   لحد ما الألوان تتطبق — اتشالت: tj-precolor.js بيلوّن الصفحة **قبل** ما تتحط في
+   الـDOM، فمفيش لحظة غير ملوّنة، والصفحة بتظهر من أول فريم. */
+body.gh-tj-page .mpage.gh-tj-pending{visibility:visible!important}
+
+/* ---------- هيدر: اللوجو أول عنصر في الاتجاهين ----------
+   يمين في العربي (RTL) وشمال في الإنجليزي (LTR) — بنفس القاعدة، والاتجاه هو اللي بيقلبها.
+   الكلاس gh-has-brand بيتحط من ui-fixes.js لما يكون فيه brand-mark جوه .actions،
+   فمفيش اعتماد على :has() (مش موجودة في Chrome القديم على أندرويد). */
+/* حديث (فيه :has): CSS نقي — صفر JS، فمفيش أي إطار بيترسم بالترتيب الغلط */
+@supports selector(:has(*)){
+  .appbar:has(> .actions > .brand-mark){justify-content:flex-start}
+  .appbar:has(> .actions > .brand-mark) > .actions{order:-1 !important;margin-inline-start:0 !important}
+  .appbar:has(> .actions > .brand-mark) .titles{padding-inline-start:0 !important;padding-left:0 !important}
+}
+/* قديم (مفيش :has): نفس الترتيب بكلاس من ui-fixes.js */
+@supports not selector(:has(*)){
+  body.gh-brand-bar .appbar.gh-has-brand{justify-content:flex-start}
+  body.gh-brand-bar .appbar.gh-has-brand > .actions{order:-1 !important;margin-inline-start:0 !important}
+  body.gh-brand-bar .appbar.gh-has-brand .titles{padding-inline-start:0 !important;padding-left:0 !important}
+}
+
+
+/* ---------- بدائل للميزات الحديثة على كروم القديم (أندرويد ١٠: كروم ٨٥–١٠٥) ----------
+   كل بديل محصور في @supports not، فمفيش أي تأثير على المتصفحات الحديثة. */
+
+/* بديل :has() — الكلاسات بتتحط من ui-fixes.js */
+body.gh-peek .page-fawaed{opacity:0 !important;pointer-events:none !important}
+.sheet.gh-has-tabs .sheet-body{min-height:45%}
+
+/* وحدات الاستعلام الحاوية (cqw) مش مدعومة قبل كروم ١٠٥ — بديل مكافئ بوحدات الشاشة */
+@supports not (font-size:1cqw){
+  .surah-head .name.shname{font-size:7vw;left:-.68vw}
+  .surah-head .sh-hint{width:6.2vw;height:6.2vw}
+  .surah-head.has-frame .name:not(.shname){font-size:5.6vw}
+}
+
+/* dvh مش مدعومة قبل كروم ١٠٨ — بديل vh */
+@supports not (height:100dvh){
+  #app{min-height:100vh}
+  .sheet{height:92vh}
+  .guide-card{max-height:92vh}
+}
+
+/* color-mix() مش مدعومة قبل كروم ١١١ — ألوان صلبة بدل الشفافية */
+@supports not (background:color-mix(in srgb, red, blue)){
+  .zbtn{background:var(--bg-soft)}
+  .tasmee-dock{background:var(--bg-soft)}
+  .mw.hid.cur{background:var(--gold-soft)}
+}
+
+/* بديل :has() لزر الرجوع الوحيد في الإنجليزي — الكلاس من ui-fixes.js */
+body.gh-en .appbar .actions.gh-back-only{order:-1 !important;margin-inline-start:0 !important}
+
+/* ---------- ثبات أول رسم (CLS): نحجز ارتفاع العناصر اللي بتترسم على مراحل ----------
+   البار السفلي بيتعبّى بعد أول رسم، وشاشة البداية بتكبر لما خط أميري يوصل —
+   الحجز بيمنع أي حركة للعناصر التانية. */
+.bottomnav{min-height:62px}
+.splash .sp-name{height:52px;line-height:52px;min-height:52px;overflow:visible}
+.splash .sp-sub{height:24px;line-height:24px;min-height:24px;overflow:visible}
